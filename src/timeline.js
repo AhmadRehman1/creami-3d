@@ -77,7 +77,7 @@ export function build(r, fault) {
   tr.to('tub', [62, 6, 23], t + 0.85, 0.42, 'in'); tr.to('tub', [104, 9, 23], t + 1.27, 0.83, 'out'); tr.to('tub', PLACE.freezer, t + 2.1, 0.7); tr.to('door', 0, t + 2.8, 0.7);
   tr.to('cold', 1, t + 2.6, 1); tr.to('bg', toLin('#f2b58d'), t + 1.2, 1.4); tr.to('slant', F.slant || 0, t + 3.4, 1);
   const h0 = t + 3.5; tr.to('hours', 24, h0, 6, 'lin'); tr.to('frozen', 1, h0, 4, 'lin'); tr.to('frost', 1, h0, 5.6, 'lin');
-  tr.to('bg', toLin('#3f5690'), h0 + 0.2, 1.1); tr.to('bg', toLin('#e9a98f'), h0 + 2.7, 0.6); tr.to('bg', toLin('#a9d3ee'), h0 + 3.4, 0.7); tr.to('bg', toLin('#f2b58d'), h0 + 5.3, 0.7);
+  tr.to('bg', toLin('#7488c4'), h0 + 0.2, 1.1); tr.to('bg', toLin('#e9a98f'), h0 + 2.7, 0.6); tr.to('bg', toLin('#a9d3ee'), h0 + 3.4, 0.7); tr.to('bg', toLin('#f2b58d'), h0 + 5.3, 0.7);
   say('Night: frost creeps in from the edges', h0 + 0.8); say('Next day: solid all the way through', h0 + 3.6);
   tr.to('door', 1, h0 + 6.1, 0.6); t = h0 + 6.6; end('freeze');
   // ---- load

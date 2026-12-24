@@ -27,6 +27,7 @@ function match(s) {
 const UNIT = '(kg|grams?|g|ml|millilit(?:re|er)s?|lit(?:re|er)s?|l|tablespoons?|tbsps?|teaspoons?|tsps?|cups?|scoops?|ounces?|oz|pinch(?:es)?|biscuits?|cookies?)';
 
 function amountOf(s) {
+  s = s.replace(/(?<!\d)0,(\d)/g, '0.$1').replace(/(\d),(\d{3})(?!\d)/g, '$1$2').replace(/(\d),(\d)/g, '$1.$2'); // 0,7 g and 1,000 ml
   s = s.replace(/(\d)\s*([½¼¾⅓⅔⅛])/g, (_, a, b) => +a + FRAC[b]).replace(/[½¼¾⅓⅔⅛]/g, (c) => FRAC[c]).replace(/(\d+)\s+(\d)\/(\d)/g, (_, a, b, c) => +a + b / c).replace(/(\d+)\/(\d+)/g, (_, a, b) => a / b);
   const m = s.match(new RegExp(`(\\d+(?:\\.\\d+)?)(?:\\s*(?:-|–|to)\\s*\\d+(?:\\.\\d+)?)?\\s*${UNIT}\\b`)); if (m) return [+m[1], m[2], s.replace(m[0], ' ')];
   if (/\bpinch/.test(s)) return [1, 'pinch', s.replace(/\b(?:a\s+)?pinch(?:es)?\b/, ' ')];
@@ -41,7 +42,7 @@ function convert(id, n, u) {
 }
 export function parseRecipe(text) {
   const out = { name: '', base: [], mix_in: [] }, ignored = [], swaps = []; let to = 'base', first = true;
-  for (let raw of text.split(/[\n;]|,(?!\d)|\s\+\s/)) {
+  for (let raw of text.split(/[\n;]|(?<!\d),|,(?!\d)|\s\+\s/)) {
     let line = raw.replace(/^[\s>*•·\-–#\d.]*?(?=[\d½¼¾⅓⅔⅛]|[A-Za-z])/, '').replace(/[*_]/g, '').trim(); if (!line) continue;
     const low = line.toLowerCase(), head = low.match(/^(mix[\s-]?ins?|add[\s-]?ins?|toppings?|after spinning)\b\s*:?\s*/), base = low.match(/^(base|ingredients?|for the base)\b\s*:?\s*/);
     if (head) { to = 'mix_in'; line = line.slice(head[0].length); } else if (base) { to = 'base'; line = line.slice(base[0].length); }

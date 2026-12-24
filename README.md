@@ -35,5 +35,6 @@ Your own pints, freezer, ratings and week are saved on the device you use, unles
 | `src/sync.js` | Merges it with your other devices |
 | `src/main.js` | Every screen and button |
 | `sw.js` | Keeps a copy on the device for offline use |
+| `stamp.py` | Tells phones there is a new version. Run `python stamp.py` after changing any file, before committing |
 
 A fan project. Not made by or connected with Ninja or SharkNinja. Built with [three.js](https://threejs.org) and the Bricolage Grotesque font; their licences are in `vendor/`.

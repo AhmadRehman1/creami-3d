@@ -2100,7 +2100,8 @@
       ],
       "mix_in": [],
       "notes": "A scoop and a half of whey, so blend it for the full 60 s and expect to need the re-spin.",
-      "added": "2026-12-24"
+      "added": "2026-12-24",
+      "blend_s": 60
     },
     {
       "number": 38,
@@ -2404,6 +2405,13 @@
           "optional": false
         },
         {
+          "id": "xanthan",
+          "name": "Xanthan gum",
+          "amount": 0.4,
+          "unit": "g",
+          "optional": false
+        },
+        {
           "id": "lemonjuice",
           "name": "Lemon juice",
           "amount": 20,
@@ -2416,13 +2424,6 @@
           "amount": 1,
           "unit": "lemon",
           "optional": true
-        },
-        {
-          "id": "xanthan",
-          "name": "Xanthan gum",
-          "amount": 0.4,
-          "unit": "g",
-          "optional": false
         }
       ],
       "mix_in": [],

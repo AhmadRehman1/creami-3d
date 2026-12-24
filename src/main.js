@@ -13,7 +13,7 @@ const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&l
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 let data;
 try { const res = await fetch('creami-data.json'); if (!res.ok) throw 0; data = await res.json(); }
-catch { $('error').hidden = false; $('error').textContent = 'Could not load creami-data.json. Open this page with start.bat rather than double-clicking index.html.'; throw new Error('no data'); }
+catch { $('error').hidden = false; $('error').textContent = location.protocol === 'https:' ? 'Could not load the recipes. Check your signal, then close the app and open it again.' : 'Could not load creami-data.json. Open this page with start.bat rather than double-clicking index.html.'; throw new Error('no data'); }
 await Promise.all([600, 700, 800].map((w) => document.fonts.load(`${w} 40px Bricolage`))).catch(() => {});
 
 const all = () => [...data.recipes, ...store.custom], find = (n) => all().find((r) => String(r.number) === String(n));
@@ -25,13 +25,15 @@ renderer.setPixelRatio(Math.min(devicePixelRatio, 2)); renderer.shadowMap.enable
 const env = makeEnv(renderer), camera = new THREE.PerspectiveCamera(30, 1, 1, 900);
 const controls = new OrbitControls(camera, canvas); controls.enableDamping = true; controls.minDistance = 14; controls.maxDistance = 320; controls.maxPolarAngle = Math.PI / 2 - 0.03;
 let follow = true, dirty = 3; const wake = (n = 3) => (dirty = Math.max(dirty, n));
-const turned = () => { follow = false; $('follow').hidden = !filmy(); };
-controls.addEventListener('start', () => swipe || turned()); controls.addEventListener('change', () => wake());
-// On a phone the picture scrolls with the page, so swiping up or down on it must scroll and only a sideways swipe (or two fingers) turns the scene.
-canvas.style.touchAction = ''; let swipe = null; // OrbitControls sets this to none; style.css decides instead
-canvas.addEventListener('pointerdown', (e) => { swipe = e.pointerType === 'touch' && stacked.matches ? { x: e.clientX, y: e.clientY, n: (swipe?.n || 0) + 1 } : null; if (swipe?.n > 1) turned(); }, true);
-canvas.addEventListener('pointermove', (e) => { if (!swipe || !follow) return; const x = Math.abs(e.clientX - swipe.x), y = Math.abs(e.clientY - swipe.y); if (x > 8 && x > y) turned(); });
-for (const k of ['pointerup', 'pointercancel']) canvas.addEventListener(k, () => (swipe = null));
+const camBack = () => { follow = true; $('follow').hidden = true; wake(); }, turned = () => { follow = false; $('follow').hidden = !filmy(); };
+controls.addEventListener('start', () => press || turned()); controls.addEventListener('change', () => wake()); // with nothing held down, 'start' is the scroll wheel
+// A tap must not stop the camera following, and on a phone swiping up or down on the picture scrolls the page. So the view holds still until a drag is clearly meant to turn it.
+canvas.style.touchAction = ''; let press = null; // OrbitControls sets this to none; style.css decides instead
+const turning = () => { if (!press.go) { press.go = true; turned(); } }, hold = () => { if (!press || press.go || follow) return; camera.position.copy(press.pos); controls.target.copy(press.at); camera.lookAt(press.at); controls._sphericalDelta.set(0, 0, 0); };
+canvas.addEventListener('pointerdown', (e) => { if (press) { press.n++; return turning(); } press = { n: 1, x: e.clientX, y: e.clientY, page: e.pointerType === 'touch' && stacked.matches, pos: camera.position.clone(), at: controls.target.clone() }; }, true);
+canvas.addEventListener('pointermove', (e) => { if (!press || press.go) return; const x = Math.abs(e.clientX - press.x), y = Math.abs(e.clientY - press.y); if (press.page ? x > 8 && x > y : Math.hypot(x, y) > 4) turning(); });
+for (const k of ['pointerup', 'pointercancel']) canvas.addEventListener(k, () => { hold(); press = null; });
+addEventListener('wheel', (e) => { if (e.target === canvas && stacked.matches && !e.ctrlKey) e.stopPropagation(); }, { capture: true, passive: true }); // there the wheel scrolls the page; pinching still zooms
 
 const A = new Stage(env); let B = null; const made = {}, lazy = (k, C) => (made[k] ||= new C(env));
 const stacked = matchMedia('(max-width: 900px), (max-height: 520px), (max-width: 1099px) and (orientation: portrait)'), touch = matchMedia('(pointer: coarse)').matches; // the same test is in style.css
@@ -65,10 +67,17 @@ function draw() {
 const tint = document.querySelector('meta[name=theme-color]'); // colours the iPhone status bar to match
 let lab = null; const pv = new THREE.Vector3();
 function labels(list, w, h) {
-  if (lab !== list) { lab = list; $('labels').innerHTML = list.map((l, i) => l.act ? `<button data-act="${l.act}" data-k="${esc(l.k ?? '')}" data-i="${i}">${l.html}</button>` : `<span>${l.html}</span>`).join(''); }
+  const fresh = lab !== list; if (fresh) { lab = list; $('labels').className = ''; $('labels').innerHTML = list.map((l, i) => l.act ? `<button data-act="${l.act}" data-k="${esc(l.k ?? '')}" data-i="${i}">${l.html}</button>` : `<span>${l.html}</span>`).join(''); }
   [...$('labels').children].forEach((e, i) => { const l = list[i]; if (!l) return; pv.copy(l.pos).project(camera); e.style.transform = `translate(${((pv.x + 1) / 2) * w}px, ${((1 - pv.y) / 2) * h}px) translate(-50%, -50%)`; e.classList.toggle('on', !!l.on); });
+  if (view === 'learn') apart(); else if (fresh) shorten();
 }
-function tags(half) { const key = `t${half}${recipe.number}${pair.fault || pair.r.number}`; if (lab === key) return; lab = key; $('labels').innerHTML = [pair.fault ? 'Made properly' : recipe.name, pair.label].map((s, i) => `<span class="tag" style="transform:translate(${half * i + half / 2}px, 88px) translate(-50%,-50%);max-width:${half - 16}px">${esc(s)}</span>`).join(''); }
+const boxes = (l) => l.map((e) => e.getBoundingClientRect()), clash = (a, b) => Math.min(a.right, b.right) - Math.max(a.left, b.left) > (stacked.matches ? 6 : 10) && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 2; // that much is only the blank edge of a label
+function shorten() { // names that would cover each other are cut short, then left out: the list on the page has them all
+  const box = $('labels'), end = box.getBoundingClientRect().bottom + 1;
+  for (const c of ['', 'tight', 'bare']) { box.className = c; const b = boxes([...box.children]).filter((x) => x.width); if (b.every((x, i) => x.bottom <= end && !b.some((y, j) => j > i && clash(x, y)))) return; }
+}
+function apart() { const all = [...$('labels').children].sort((a, b) => b.classList.contains('on') - a.classList.contains('on')), b = boxes(all), kept = []; all.forEach((e, i) => { const hide = kept.some((k) => clash(b[k], b[i])); e.style.visibility = hide ? 'hidden' : ''; if (!hide) kept.push(i); }); } // the chosen part always keeps its name
+function tags(half) { const key = `t${half}${recipe.number}${pair.fault || pair.r.number}`; if (lab === key) return; lab = key; $('labels').className = ''; $('labels').innerHTML = [pair.fault ? 'Made properly' : recipe.name, pair.label].map((s, i) => `<span class="tag" style="transform:translate(${half * i + half / 2}px, 88px) translate(-50%,-50%);max-width:${half - 16}px">${esc(s)}</span>`).join(''); }
 function resize() { const w = canvas.clientWidth, h = canvas.clientHeight; if (w && h) renderer.setSize(w, h, false); lab = null; wake(); }
 new ResizeObserver(resize).observe(canvas);
 
@@ -126,23 +135,29 @@ function bindRows() { const li = [...$('recipe').querySelectorAll('.ing li')]; A
 
 // ---------- Build
 let draft = { name: '', base: [make('milk', 350), make('whey'), make('syrup'), make('xanthan')], mix_in: [] }, paste = false, pasted = null, editing = null;
+const DRAFT = 'creami3d-draft', keepDraft = () => { try { localStorage.setItem(DRAFT, JSON.stringify({ draft, editing })); } catch {} };
+try { const d = JSON.parse(localStorage.getItem(DRAFT)), ok = (l) => Array.isArray(l) && l.every((i) => i && typeof i.id === 'string' && typeof i.name === 'string' && i.amount > 0); if (d && ok(d.draft?.base) && ok(d.draft.mix_in)) { draft = { name: String(d.draft.name || ''), base: d.draft.base, mix_in: d.draft.mix_in }; editing = find(d.editing)?.custom ? d.editing : null; } } catch {}
 const MIXABLE = (id) => info({ id }).look === 'pieces' || id === 'pb' || id.startsWith('x-');
 function buildLeft() {
   const groups = [...new Set(Object.values(CAT).map((c) => c[6]))];
-  $('menu').innerHTML = `<div class="menu-head"><h2>Build a pint</h2><div class="seg"><button data-act="paste" data-k="" aria-pressed="${!paste}">Ingredients</button><button data-act="paste" data-k="1" aria-pressed="${paste}">Paste a recipe</button></div></div>
+  $('menu').innerHTML = `<div class="menu-head"><h2>${editing ? `Editing ${esc(find(editing)?.name || 'your pint')}` : 'Build a pint'}</h2><div class="seg"><button data-act="paste" data-k="" aria-pressed="${!paste}">Ingredients</button><button data-act="paste" data-k="1" aria-pressed="${paste}">Paste a recipe</button></div></div>
   ${paste ? `<div class="scroll"><label class="fine" for="ptext">Any recipe, one ingredient per line or separated by commas. Start mix-ins with “Mix-in:”.</label><textarea id="ptext" rows="11" placeholder="Strawberry cheesecake&#10;200 g semi-skimmed milk&#10;150 g greek yoghurt&#10;1 scoop vanilla whey&#10;¼ tsp xanthan gum&#10;Mix-in: 80 g strawberries"></textarea><div class="acts">${btn('read', 'Use this recipe', '', 'main')}</div>${pasted ? `<div class="notes">${pasted.map((p) => `<p>${esc(p)}</p>`).join('')}</div>` : ''}</div>`
   : `<div class="scroll"><p class="fine">${touch ? 'Tap one to add it to the pint.' : 'Drag one onto the pint, or click it.'}</p>${groups.map((g) => `<h3>${g}</h3><div class="chips">${Object.entries(CAT).filter(([, c]) => c[6] === g).map(([id, c]) => `<button class="chip" data-act="add" data-k="${id}"><i style="background:${info({ id }).col}"></i>${esc(short(c[0]).replace('Sugar-Free ', '').replace('All-Natural ', '').replace('Vanilla Impact ', 'Vanilla ').replace('0% ', '').replace(' or skyr', ''))}</button>`).join('')}</div>`).join('')}</div>`}`;
 }
-function buildRight() {
+function buildSums() { // on their own so that changing an amount never redraws the button you're about to tap
   const r = asRecipe(draft, 'draft'), ml = Math.round(draft.base.reduce((s, i) => s + volume(i), 0)), over = ml > TUB_ML, xg = draft.base.filter((i) => i.id === 'xanthan').reduce((s, i) => s + i.amount, 0);
-  const row = (i, w, n) => `<li><span>${esc(short(i.name))}</span><div class="step"><button data-act="less" data-k="${w}:${n}" aria-label="Less ${esc(i.name)}">−</button><input data-change="amt" data-k="${w}:${n}" value="${+(+i.amount).toFixed(2)}" inputmode="decimal" aria-label="${esc(i.name)} amount"><em>${i.unit}</em><button data-act="more" data-k="${w}:${n}" aria-label="More ${esc(i.name)}">+</button>${MIXABLE(i.id) ? `<button class="swap" data-act="swap" data-k="${w}:${n}">${w === 'base' ? 'To mix-in' : 'To base'}</button>` : ''}<button class="swap" data-act="drop" data-k="${w}:${n}">Remove</button></div></li>`;
   const warn = []; if (over) warn.push(`Past MAX FILL by about ${ml - TUB_ML} ml.`); if (xg > 1) warn.push('Over 1 g of xanthan goes gummy.'); if (draft.base.length && !xg) warn.push('No xanthan, so expect it icier.'); if (r.unknown.length) warn.push(`No nutrition data for ${r.unknown.join(', ')}.`);
-  $('recipe').innerHTML = `<input id="dname" data-change="name" value="${esc(draft.name)}" placeholder="Name your pint" aria-label="Pint name" maxlength="60">${macros(r)}
-  <div class="fill ${over ? 'over' : ''}"><i style="width:${Math.min(100, (ml / TUB_ML) * 100)}%"></i></div><p class="fine">About ${ml} of ${TUB_ML} ml. Calories and protein are estimates.</p>
-  ${warn.length ? `<div class="notes warn">${warn.map((w) => `<p>${esc(w)}</p>`).join('')}</div>` : ''}<div class="acts">${btn('animate', 'Watch it being made', '', 'main')}${btn('clear', 'Clear')}</div>
-  <h3>Base</h3><ul class="ing edit">${draft.base.map((i, n) => row(i, 'base', n)).join('') || '<li class="fine">Empty. Start with a milk or yoghurt.</li>'}</ul>${draft.mix_in.length ? `<h3>Mix-in</h3><ul class="ing edit">${draft.mix_in.map((i, n) => row(i, 'mix_in', n)).join('')}</ul>` : ''}`;
+  $('sum').innerHTML = `${macros(r)}<div class="fill ${over ? 'over' : ''}"><i style="width:${Math.min(100, (ml / TUB_ML) * 100)}%"></i></div><p class="fine"><span class="${over ? 'too' : ''}">About ${ml} of ${TUB_ML} ml.</span> Calories and protein are estimates.</p>`;
+  $('warn').innerHTML = warn.length ? `<div class="notes warn">${warn.map((w) => `<p>${esc(w)}</p>`).join('')}</div>` : '';
 }
-function redraft(id) { A.load(asRecipe(draft, 'draft')); if (id) tumble(id); buildRight(); wake(4); }
+const shown = (i) => +(+i.amount).toFixed(2);
+function buildRight() {
+  const row = (i, w, n) => `<li><span>${esc(short(i.name))}</span><div class="step"><button data-act="less" data-k="${w}:${n}" aria-label="Less ${esc(i.name)}">−</button><input data-change="amt" data-k="${w}:${n}" value="${shown(i)}" inputmode="decimal" aria-label="${esc(i.name)} amount"><em>${i.unit}</em><button data-act="more" data-k="${w}:${n}" aria-label="More ${esc(i.name)}">+</button>${MIXABLE(i.id) ? `<button class="swap" data-act="swap" data-k="${w}:${n}">${w === 'base' ? 'To mix-in' : 'To base'}</button>` : ''}<button class="swap" data-act="drop" data-k="${w}:${n}">Remove</button></div></li>`;
+  $('recipe').innerHTML = `<input id="dname" data-change="name" value="${esc(draft.name)}" placeholder="Name your pint" aria-label="Pint name" maxlength="60"><div id="sum"></div><div class="acts">${btn('animate', editing ? 'Save changes' : 'Watch it being made', '', 'main')}${btn('clear', 'Clear')}</div>
+  <h3>Base</h3><ul class="ing edit">${draft.base.map((i, n) => row(i, 'base', n)).join('') || '<li class="fine">Empty. Start with a milk or yoghurt.</li>'}</ul>${draft.mix_in.length ? `<h3>Mix-in</h3><ul class="ing edit">${draft.mix_in.map((i, n) => row(i, 'mix_in', n)).join('')}</ul>` : ''}<div id="warn"></div>`; buildSums();
+}
+function redraft(id, rows = true) { A.load(asRecipe(draft, 'draft')); if (id) tumble(id); if (rows) buildRight(); else buildSums(); keepDraft(); wake(4); }
+function setAmount(k, n, id) { const [l, at] = slot(k); l[at].amount = +n.toFixed(2); const box = document.querySelector(`[data-change=amt][data-k="${k}"]`); if (box) box.value = shown(l[at]); redraft(id, false); }
 function addTo(id) { const w = CAT[id][6] === 'Treats' ? 'mix_in' : 'base', old = draft[w].find((i) => i.id === id); if (old) old.amount = +(old.amount + CAT[id][5]).toFixed(2); else draft[w].push(make(id)); redraft(id); if (stacked.matches && !picSeen()) toast(`${short(CAT[id][0])}: ${amountText(draft[w].find((i) => i.id === id))}`); }
 const slot = (k) => { const [w, n] = k.split(':'); return [draft[w], +n, w]; };
 
@@ -173,7 +188,7 @@ function learnRight() {
   if (learn === 'machine') { const m = lazy('machine', Parts), p = PARTS.find((x) => x.id === m.sel); el.innerHTML = `<h1 class="mid">${esc(p.name)}</h1><div class="notes"><p>${esc(p.text)}</p></div><ol class="list plain">${PARTS.map((x) => `<li><button data-act="part" data-k="${x.id}" aria-current="${x === p}"><span>${x.name}</span></button></li>`).join('')}</ol><div class="acts">${btn('explode', m.goal ? 'Put it together' : 'Take it apart')}</div>`; }
 }
 function openLearn(k) {
-  learn = k; $('labels').replaceChildren(); lab = null; follow = true; if (k !== 'wrong') setPair(null);
+  learn = k; $('labels').replaceChildren(); lab = null; camBack(); if (k !== 'wrong') setPair(null);
   if (k === 'wrong') { setPair({ fault: wrong, label: WRONG.find((x) => x[0] === wrong)[1] }); T = A.film.doneT + 0.9; playing = false; }
   if (k === 'macros') lazy('macros', Macros).set(recipe, backdrop(recipe)); if (k === 'machine') { const m = lazy('machine', Parts); m.e = 0; m.goal = 1; }
   document.body.classList.toggle('film', filmy()); learnLeft(); learnRight(); stagesBar(); resize();
@@ -181,17 +196,18 @@ function openLearn(k) {
 
 // ---------- Freezer, ratings and protein
 const READY = 24 * 36e5, stars = (l) => `<div class="stars" role="group" aria-label="Rating">${[1, 2, 3, 4, 5].map((n) => `<button data-act="rate" data-k="${l.id}:${n}" aria-label="${n} out of 5" aria-pressed="${l.stars >= n}">★</button>`).join('')}</div>`;
+let form = {}; // what's been picked in the forms below, so a refresh doesn't undo it
 const left = (f) => { const ms = f.at + READY - Date.now(); return ms <= 0 ? 'Ready' : ms > 36e5 ? `Ready in ${Math.ceil(ms / 36e5)} h` : `Ready in ${Math.ceil(ms / 6e4)} min`; };
 function freezerLeft() {
   const fs = store.freezer.filter((f) => find(f.recipe)).sort((a, b) => a.at - b.at), local = new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 16);
   $('menu').innerHTML = `<div class="menu-head"><h2>${fs.length ? `${fs.length} in the freezer` : 'Freezer’s empty'}</h2></div><div class="scroll">${fs.map((f) => { const r = find(f.recipe), ok = f.at + READY <= Date.now(); return `<div class="card">${dot(r)}<div><b>${esc(r.name)}</b><p>${ok ? 'Ready to spin' : `${left(f)}, ${when(f.at + READY)}`}</p><div class="acts">${btn('spinit', ok ? 'Spin it' : 'Steps', f.id, ok ? 'main' : '')}${btn('ate', 'Eaten', f.id)}${btn('bin', 'Remove', f.id)}</div></div></div>`; }).join('')}
-  <h3>Add a pint</h3><div class="form"><label>Pint<select id="fr">${options(recipe.number)}</select></label><label>Went in at<input id="fa" type="datetime-local" value="${local}" max="${local}"></label>${btn('addfrozen', 'Add to freezer')}</div></div>`;
-  lazy('board', Board).set(fs.slice(0, 20).map((f) => ({ recipe: find(f.recipe), frozen: true, label: `${esc(find(f.recipe).name)}<small>${left(f)}</small>`, act: 'spinit', k: f.id })), 4, '#a9d3ee'); lab = null; follow = true; wake();
+  <h3>Add a pint</h3><div class="form"><label>Pint<select id="fr" data-change="fr">${options(form.r ?? recipe.number)}</select></label><label>Went in at<input id="fa" data-change="fa" type="datetime-local" value="${form.at || local}" max="${local}"></label>${btn('addfrozen', 'Add to freezer')}</div></div>`;
+  lazy('board', Board).set(fs.slice(0, 20).map((f) => ({ recipe: find(f.recipe), frozen: true, label: `<i>${esc(find(f.recipe).name)}</i><small>${left(f)}</small>`, act: 'spinit', k: f.id })), 4, '#a9d3ee'); lab = null; follow = true; wake();
 }
 function freezerRight() {
   const L = [...store.log].sort((a, b) => b.at - a.at), days = Array.from({ length: 7 }, (_, i) => { const d = new Date(day0()); d.setDate(d.getDate() - i); const e = new Date(d); e.setDate(e.getDate() + 1); return { d, l: L.filter((x) => x.at >= +d && x.at < +e) }; }), sum = days.reduce((s, x) => s + x.l.reduce((a, b) => a + b.protein, 0), 0);
   $('recipe').innerHTML = `<h1 class="mid">${sum} g protein</h1><p class="fine">From pints in the last 7 days.</p><ul class="ing">${days.map(({ d, l }, i) => `<li><span>${i ? d.toLocaleDateString('en-GB', { weekday: 'long' }) : 'Today'}</span><b class="dots">${l.map((x) => (find(x.recipe) ? dot(find(x.recipe)) : '')).join('')}${l.reduce((a, b) => a + b.protein, 0)} g</b></li>`).join('')}</ul>
-  <h3>Ate one?</h3><div class="form"><label>Pint<select id="er">${options(recipe.number)}</select></label>${btn('logit', 'Log it')}</div>
+  <h3>Ate one?</h3><div class="form"><label>Pint<select id="er" data-change="er">${options(form.e ?? recipe.number)}</select></label>${btn('logit', 'Log it')}</div>
   ${L.length ? `<h3>Your ratings</h3>${L.slice(0, 40).map((l) => `<div class="card"><div><b>${esc(l.name)}</b><p>${new Date(l.at).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' })}, ${l.protein} g protein</p>${stars(l)}${btn('unlog', 'Remove', l.id)}</div></div>`).join('')}` : '<p class="fine">Pints you eat show up here to rate.</p>'}<div id="sync">${syncBox()}</div>`;
 }
 // ---------- syncing between devices
@@ -208,13 +224,14 @@ const typing = () => /^(SELECT|INPUT|TEXTAREA)$/.test(document.activeElement?.ta
 let stale = false;
 function redraw() { // another device changed something: refresh what's on screen without losing your place
   if (typing() || cook || pair) return (stale = true); stale = false; if (recipe.custom) recipe = find(recipe.number) || recipe;
-  const spots = ['#menu .scroll', '#menu .list', '#recipe'].map((q) => [q, document.querySelector(q)?.scrollTop || 0]), page = scrollY;
+  const spots = ['#menu .scroll', '#menu .list', '#recipe'].map((q) => [q, document.querySelector(q)?.scrollTop || 0]), page = scrollY, top = () => $('recipe').getBoundingClientRect().top, was = top();
   ({ freezer: () => { freezerLeft(); freezerRight(); }, pints: () => { pintsLeft(); pintsRight(); }, kitchen: kitchenRight, week: () => { weekLeft(); weekRight(); } })[view]?.();
-  for (const [q, y] of spots) { const e = document.querySelector(q); if (e) e.scrollTop = y; } scrollTo(0, page);
+  for (const [q, y] of spots) { const e = document.querySelector(q); if (e) e.scrollTop = y; } scrollTo(0, page); if (stacked.matches && view === 'freezer' && was < innerHeight / 2) scrollBy(0, top() - was); // pints added above mustn't push down what you're reading
 }
 onSync((changed) => { if (changed || stale) redraw(); const e = $('syncsay'); if (e) e.textContent = syncSays(); });
 document.addEventListener('focusout', () => setTimeout(() => stale && redraw(), 60));
 document.addEventListener('submit', async (e) => { if (e.target.id !== 'keyform') return; e.preventDefault(); const f = e.target, b = f.querySelector('button'); b.disabled = true; b.textContent = 'Connecting'; const typed = $('skey').value, bad = await connect(typed); wrongKey = bad; if (bad) { showSync(); if ($('skey')) $('skey').value = typed; return; } setup = false; document.activeElement?.blur?.(); freezerLeft(); freezerRight(); toast('Connected. This device now syncs'); });
+const rateIt = () => { toast('Logged. Give it a rating'); $('recipe').querySelector('.stars')?.closest('.card').scrollIntoView({ block: 'center', behavior: still ? 'auto' : 'smooth' }); };
 function logPint(n, from) { const r = find(n); if (!r) return; const l = { id: from ? 'e' + from : uid(), recipe: r.number, name: r.name, at: Date.now(), protein: r.protein_g, kcal: r.kcal, stars: 0 }; if (store.log.some((x) => x.id === l.id)) return; store.log.push(l); keep(); return l; }
 
 // ---------- Week
@@ -224,31 +241,34 @@ function weekLeft() { $('menu').innerHTML = `<div class="menu-head"><h2>Your wee
 function shopping() { const m = new Map(); for (const n of store.week) { const r = find(n); if (r) for (const i of [...r.base, ...r.mix_in]) { const k = i.id + i.unit, o = m.get(k) || { ...i, amount: 0, optional: true }; o.amount += i.amount; o.optional &&= i.optional; m.set(k, o); } } return [...m.values()].sort((a, b) => store.pantry.includes(a.id) - store.pantry.includes(b.id)); }
 function weekRight() {
   const rs = store.week.map(find).filter(Boolean), s = shopping(), li = (i) => `<li><span>${esc(short(i.name))}${i.optional ? ' <small>optional</small>' : ''}</span><b>${esc(amountText({ ...i, amount: i.unit === 'g' && i.amount >= 1000 ? Math.round(i.amount) : i.amount }))}</b></li>`, buy = s.filter((i) => !store.pantry.includes(i.id)), have = s.filter((i) => store.pantry.includes(i.id));
-  $('recipe').innerHTML = `<h1 class="mid">Shopping list</h1><p class="fine">${rs.length} pints, ${rs.reduce((a, r) => a + r.kcal, 0).toLocaleString('en-GB')} kcal and ${rs.reduce((a, r) => a + r.protein_g, 0)} g protein over the week.</p>${buy.length ? `<h3>Buy</h3><ul class="ing">${buy.map(li).join('')}</ul>` : '<p class="notes">You have everything already.</p>'}${have.length ? `<h3>Already have, check you’ve got enough</h3><ul class="ing">${have.map(li).join('')}</ul>` : ''}<div class="acts">${btn('copylist', 'Copy list')}</div><p class="fine">Allow a splash of extra milk for re-spins. Change what you have in My kitchen.</p>`;
+  $('recipe').innerHTML = `<h1 class="mid">Shopping list</h1>${!rs.length ? '<p class="notes">Pick a pint for any day and what to buy shows up here.</p>' : `<p class="fine">${rs.length} pint${rs.length === 1 ? '' : 's'}, ${rs.reduce((a, r) => a + r.kcal, 0).toLocaleString('en-GB')} kcal and ${rs.reduce((a, r) => a + r.protein_g, 0)} g protein over the week.</p>${buy.length ? `<h3>Buy</h3><ul class="ing">${buy.map(li).join('')}</ul>` : '<p class="notes">You have everything already.</p>'}${have.length ? `<h3>Already have, check you’ve got enough</h3><ul class="ing">${have.map(li).join('')}</ul>` : ''}<div class="acts">${btn('copylist', 'Copy list')}</div><p class="fine">Allow a splash of extra milk for re-spins. Change what you have in My kitchen.</p>`}`;
   lazy('board', Board).set(store.week.map((n, i) => ({ r: find(n), i })).filter((x) => x.r).map(({ r, i }) => ({ recipe: r, label: `${DAYS[i].slice(0, 3)}<small>${esc(r.name)}</small>`, act: 'open', k: r.number })), 4, '#f3bd4f'); lab = null; follow = true; wake();
 }
 
 // ---------- cook-along
 let cook = null, voice = true, timer = null, lock = null;
 function cookSteps(r) {
-  const s = [], say = (i) => amountText(i).replace(' g', ' grams').replace(' ml', ' millilitres').replace('tsp', 'teaspoon');
-  r.base.forEach((i, n) => s.push({ big: `${amountText(i)} ${short(i.name).toLowerCase()}`, sub: n ? 'Press tare, then add it to the jug.' : 'Put the jug on the scale, press tare, then add it.', say: `${say(i)} of ${short(i.name)}`, seg: 'add' + n }));
-  s.push({ big: 'Blend it smooth', sub: '30 to 60 seconds, until there are no clumps of xanthan.', time: 45, seg: 'blend' }, { big: 'Pour into the pint', sub: 'Stop at the MAX FILL line.', seg: 'pour' }, { big: 'Freeze for 24 hours', sub: 'Lid on, on a level shelf.', seg: 'freeze', frz: true },
+  const s = [], opt = (i) => (i.optional ? 'Optional. ' : ''), many = (i, w) => `${shown(i)} ${w}${i.amount > 1 ? 's' : ''}`;
+  const odd = (i) => (i.unit === 'pinch' ? `${amountText(i)} of ${short(i.name).toLowerCase()}` : /^(lemon|orange)$/.test(i.unit) ? `Zest of ${many(i, i.unit)}` : i.unit === 'biscuit' ? many(i, { oreo: 'Oreo', biscoff: 'Biscoff biscuit' }[i.id] || short(i.name).toLowerCase()) : ''), big = (i) => { const t = odd(i) || `${amountText(i)} ${short(i.name).toLowerCase()}`; return t[0].toUpperCase() + t.slice(1); };
+  const say = (i) => odd(i) || `${amountText(i).replace(' g', ' grams').replace(' ml', ' millilitres').replace('tsp', 'teaspoon')} of ${short(i.name)}`, secs = r.blend_s || 45;
+  r.base.forEach((i, n) => s.push({ big: big(i), sub: opt(i) + (n ? 'Press tare, then add it to the jug.' : 'Put the jug on the scale, press tare, then add it.'), say: say(i), seg: 'add' + n }));
+  s.push({ big: 'Blend it smooth', sub: `${r.blend_s ? `The full ${secs}` : '30 to 60'} seconds, until there are no clumps of xanthan.`, time: secs, seg: 'blend' }, { big: 'Pour into the pint', sub: 'Stop at the MAX FILL line.', seg: 'pour' }, { big: 'Freeze for 24 hours', sub: 'Lid on, on a level shelf.', seg: 'freeze', frz: true },
     { big: 'Load the machine', sub: 'Tub in the outer bowl, paddle in the lid, lid on clockwise. Slide it on with the handle centred, then twist right until it clicks.', seg: 'load' }, { big: 'Press Light Ice Cream', sub: 'It stops by itself after a minute or two. Crumbly is normal.', seg: 'spin' });
-  if (r.mix_in.length) { s.push({ big: 'Dig a hole', sub: '4 cm wide, right down to the bottom.', seg: 'dig' }); r.mix_in.forEach((i, n) => s.push({ big: `${amountText(i)} ${short(i.name).toLowerCase()}`, sub: i.id === 'pb' ? 'Microwave it for 10 seconds so it runs, then drizzle it into the hole.' : 'Break up anything big, then drop it into the hole.', say: `${say(i)} of ${short(i.name)}, into the hole`, time: i.id === 'pb' ? 10 : 0, seg: 'mix' + n })); s.push({ big: 'Press Mix-in', sub: 'Lid and bowl back on first. Don’t Re-spin before this.', seg: 'fold' }); }
+  if (r.mix_in.length) { s.push({ big: 'Dig a hole', sub: '4 cm wide, right down to the bottom.', seg: 'dig' }); r.mix_in.forEach((i, n) => s.push({ big: big(i), sub: opt(i) + (i.id === 'pb' ? 'Microwave it for 10 seconds so it runs, then drizzle it into the hole.' : 'Break up anything big, then drop it into the hole.'), say: `${say(i)}, into the hole`, time: i.id === 'pb' ? 10 : 0, seg: 'mix' + n })); s.push({ big: 'Press Mix-in', sub: 'Lid and bowl back on first. Don’t Re-spin before this.', seg: 'fold' }); }
   else s.push({ big: 'Splash of milk', sub: 'If it’s powdery, add 15 to 30 ml. If it’s already creamy, skip to eating it.', seg: 'splash' }, { big: 'Press Re-spin', sub: 'Lid and bowl back on first. Two re-spins at most.', seg: 'fold' });
   s.push({ big: 'Eat it', sub: 'Smooth the top flat before you refreeze any leftovers.', seg: 'eat', done: true }); return s;
 }
 function speak(t) { if (!voice || !('speechSynthesis' in window)) return; speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t); u.lang = 'en-GB'; u.rate = 0.98; speechSynthesis.speak(u); }
-function startCook(from = 0, fid = null) { setPair(null); cook = { s: cookSteps(recipe), n: 0, fid }; if (from) cook.n = cook.s.findIndex((x) => x.seg === from); document.body.classList.add('cooking'); $('cook').hidden = false; stayAwake(); cookShow(); }
+function startCook(from = 0, fid = null, back = null) { setPair(null); cook = { s: cookSteps(recipe), n: 0, fid }; if (back != null) cook.n = clamp(back, 0, cook.s.length - 1); if (from) cook.n = cook.s.findIndex((x) => x.seg === from); document.body.classList.add('cooking'); $('cook').hidden = false; stayAwake(); cookShow(back == null); }
 const stayAwake = () => navigator.wakeLock?.request('screen').then((l) => (lock = l)).catch(() => {});
 function stopCook() { cook = null; loop = null; clearTimer(); window.speechSynthesis?.cancel(); lock?.release(); lock = null; $('cook').hidden = true; document.body.classList.remove('cooking'); resize(); }
 function clearTimer() { clearInterval(timer?.i); timer = null; }
 function cookShow(talk = true) {
-  const s = cook.s[cook.n]; loop = A.film.segs[s.seg]; T = loop[0] + 0.01; playing = !still; if (still) T = (loop[0] + loop[1]) / 2; follow = true;
-  $('cook').innerHTML = `<div class="ckhead"><span>Step ${cook.n + 1} of ${cook.s.length}, ${esc(recipe.name)}</span><span>${btn('voice', voice ? 'Voice on' : 'Voice off')}${btn('endcook', 'Close')}</span></div><h2>${esc(s.big)}</h2><p>${esc(s.sub)}</p><div class="ckbar">${btn('ckprev', 'Back')}${s.time ? btn('timer', timer ? '' : `Start ${s.time} second timer`, s.time) : ''}${s.frz ? btn('ckfreeze', 'It’s in the freezer', '', 'main') : s.done ? btn('ckdone', 'Log it and rate it', '', 'main') : btn('cknext', 'Next', '', 'main')}</div>`;
-  if (talk) speak(`${s.say || s.big}. ${s.sub}`); resize();
+  const s = cook.s[cook.n]; loop = A.film.segs[s.seg]; T = loop[0] + 0.01; playing = !still; if (still) T = (loop[0] + loop[1]) / 2; camBack();
+  $('cook').innerHTML = `<div class="ckhead"><span>Step ${cook.n + 1} of ${cook.s.length}, ${esc(recipe.name)}</span><span>${btn('voice', voice ? 'Voice on' : 'Voice off')}${btn('endcook', 'Close')}</span></div><h2>${esc(s.big)}</h2><p>${esc(s.sub)}</p><div class="ckbar">${btn('ckprev', 'Back')}${s.time ? btn('timer', timer ? '' : `Start ${s.time} second timer`, s.time) : ''}${s.frz && !cook.fid ? btn('ckfreeze', 'It’s in the freezer', '', 'main') : s.done ? btn('ckdone', 'Log it and rate it', '', 'main') : btn('cknext', 'Next', '', 'main')}</div>`;
+  if (talk) sayStep(); resize();
 }
+const sayStep = () => { const s = cook.s[cook.n]; speak(`${s.say || s.big}. ${s.sub}`); };
 function cookGo(d) { clearTimer(); cook.n = clamp(cook.n + d, 0, cook.s.length - 1); cookShow(); }
 function startTimer(sec, b) { clearTimer(); unlock(); const end = Date.now() + sec * 1000; const tick = () => { const l = Math.ceil((end - Date.now()) / 1000); if (!b.isConnected) return clearTimer(); b.textContent = l > 0 ? `${l} seconds left` : 'Time’s up'; if (l <= 0) { clearTimer(); beep(); speak('Time’s up'); } }; timer = { i: setInterval(tick, 200) }; tick(); }
 let bell; const unlock = () => { try { bell ||= new AudioContext(); bell.resume(); } catch {} }; // phones only allow sound that was set up by a tap
@@ -272,32 +292,32 @@ async function sound() {
 // ---------- moving between sections
 function go(v) {
   if (view === 'build' && v !== 'build') A.load(recipe); if (v !== 'pints') { setPair(null); setNoise(0, 0); }
-  view = v; follow = true; $('follow').hidden = true; bits.visible = false; $('labels').replaceChildren(); lab = null; document.querySelectorAll('#nav button').forEach((b) => b.setAttribute('aria-current', b.dataset.k === v));
+  view = v; form = {}; camBack(); bits.visible = false; $('labels').replaceChildren(); lab = null; document.querySelectorAll('#nav button').forEach((b) => b.setAttribute('aria-current', b.dataset.k === v)); { const n = $('nav'), b = n.querySelector('[aria-current=true]'); n.scrollLeft = b.offsetLeft + b.offsetWidth + 10 - n.clientWidth; }
   ({ pints: () => { setPair(null); pintsLeft(); pintsRight(); }, build: () => { buildLeft(); redraft(); }, kitchen: () => { kitchenLeft(); kitchenRight(); }, learn: () => openLearn(learn), freezer: () => { freezerLeft(); freezerRight(); }, week: () => { weekLeft(); weekRight(); } })[v]();
   document.body.classList.toggle('film', filmy()); document.body.dataset.view = v; $('menu').scrollTop = $('recipe').scrollTop = 0; toTop(); stagesBar(); resize();
 }
 const openPint = (r, play) => { recipe = r; go('pints'); choose(r, play); pintsLeft(); pintsRight(); };
 const ACT = {
-  view: (k) => go(k), pick: (k) => { choose(find(k)); if (pair) setPair(null); document.querySelectorAll('.list [aria-current]').forEach((b) => b.setAttribute('aria-current', b.dataset.k == k)); pintsRight(); $('recipe').scrollTop = 0; }, open: (k) => openPint(find(k)),
+  view: (k) => go(k), pick: (k) => { choose(find(k)); camBack(); if (pair) setPair(null); document.querySelectorAll('.list [aria-current]').forEach((b) => b.setAttribute('aria-current', b.dataset.k == k)); pintsRight(); $('recipe').scrollTop = 0; }, open: (k) => openPint(find(k)),
   random: () => { const l = listed().filter((r) => r !== recipe); if (!l.length) return; const r = l[Math.floor(Math.random() * l.length)]; ACT.pick(r.number); if (!stacked.matches) document.querySelector('.list [aria-current=true]')?.scrollIntoView({ block: 'nearest' }); },
-  compare: () => { const l = all().filter((r) => r !== recipe), o = l[Math.floor(Math.random() * l.length)]; setPair({ r: o, label: o.name }); follow = true; pintsRight(); }, unpair: () => { setPair(null); pintsRight(); },
+  compare: () => { const l = all().filter((r) => r !== recipe), o = l[Math.floor(Math.random() * l.length)]; setPair({ r: o, label: o.name }); camBack(); pintsRight(); }, unpair: () => { setPair(null); pintsRight(); },
   freeze: () => { store.freezer.push({ id: uid(), recipe: recipe.number, at: Date.now() }); keep(); toast(`In the freezer. Ready ${when(Date.now() + READY)}`); },
-  edit: () => { draft = structuredClone({ name: recipe.name, base: recipe.base, mix_in: recipe.mix_in }); editing = recipe.number; paste = false; go('build'); },
-  forget: () => { if (!confirm(`Delete ${recipe.name}? This can’t be undone.`)) return; const n = recipe.number; store.custom = store.custom.filter((r) => r.number !== n); store.freezer = store.freezer.filter((f) => f.recipe !== n); store.week = store.week.map((x) => (x === n ? '' : x)); keep(); openPint(data.recipes[0]); },
-  paste: (k) => { paste = !!k; pasted = null; buildLeft(); }, add: (k) => { if (!dragged) addTo(k); }, clear: () => { draft = { name: '', base: [], mix_in: [] }; editing = null; redraft(); },
+  edit: () => { draft = structuredClone({ name: recipe.name, base: recipe.base, mix_in: recipe.mix_in }); editing = recipe.number; paste = false; go('build'); }, // only Edit saves over a pint; anything else you build is a new one
+  forget: () => { if (!confirm(`Delete ${recipe.name}? This can’t be undone.`)) return; const n = recipe.number; if (editing === n) editing = null; store.custom = store.custom.filter((r) => r.number !== n); store.freezer = store.freezer.filter((f) => f.recipe !== n); store.week = store.week.map((x) => (x === n ? '' : x)); keep(); openPint(data.recipes[0]); },
+  paste: (k) => { paste = !!k; pasted = null; buildLeft(); }, add: (k) => { if (!dragged) addTo(k); }, clear: () => { draft = { name: '', base: [], mix_in: [] }; editing = null; buildLeft(); redraft(); },
   read: () => { const p = parseRecipe($('ptext').value), text = $('ptext').value; if (!p.base.length && !p.mix_in.length) { pasted = ['Couldn’t find any ingredients. Try one per line, like “200 g milk”.']; } else { draft = { name: p.name, base: p.base, mix_in: p.mix_in }; editing = null; pasted = [`Read ${p.base.length + p.mix_in.length} ingredients.`, ...p.swaps.map((s) => s[0].toUpperCase() + s.slice(1) + '.'), ...(p.ignored.length ? [`Skipped: ${p.ignored.join('; ')}`] : [])]; redraft(p.base[0]?.id); } buildLeft(); $('ptext').value = text; },
-  more: (k) => { const [l, n] = slot(k), i = l[n]; i.amount = +(i.amount + (CAT[i.id]?.[5] || 5)).toFixed(2); redraft(i.id); refocus('more', k); }, less: (k) => { const [l, n] = slot(k), i = l[n], st = CAT[i.id]?.[5] || 5; i.amount = Math.max(st, +(i.amount - st).toFixed(2)); redraft(); refocus('less', k); },
+  more: (k) => { const [l, n] = slot(k), i = l[n]; setAmount(k, i.amount + (CAT[i.id]?.[5] || 5), i.id); }, less: (k) => { const [l, n] = slot(k), i = l[n], st = CAT[i.id]?.[5] || 5; setAmount(k, Math.min(i.amount, Math.max(st, i.amount - st))); },
   drop: (k) => { const [l, n] = slot(k); l.splice(n, 1); redraft(); }, swap: (k) => { const [l, n, w] = slot(k), [i] = l.splice(n, 1); draft[w === 'base' ? 'mix_in' : 'base'].push(i); redraft(); },
-  animate: () => { if (!draft.base.length) return toast('Add something to the base first'); const r = asRecipe(structuredClone(draft), editing || 'c' + uid()), at = store.custom.findIndex((x) => x.number === r.number); if (at >= 0) store.custom[at] = r; else store.custom.push(r); editing = r.number; keep(); openPint(r, true); toast(`Saved ${r.name} to your pints`); },
+  animate: () => { if (!draft.base.length) return toast('Add something to the base first'); const r = asRecipe(structuredClone(draft), editing || 'c' + uid()), at = store.custom.findIndex((x) => x.number === r.number); if (at >= 0) store.custom[at] = r; else store.custom.push(r); editing = null; keepDraft(); keep(); openPint(r, true); toast(`Saved ${r.name} to your pints`); },
   learn: (k) => { openLearn(k); toTop(); }, wrong: (k) => { wrong = k; setPair({ fault: k, label: WRONG.find((x) => x[0] === k)[1] }); lab = null; learnRight(); }, part: (k) => { lazy('machine', Parts).sel = k; learnRight(); wake(); }, explode: () => { const m = lazy('machine', Parts); m.goal = m.goal ? 0 : 1; learnRight(); wake(); }, restack: () => { lazy('macros', Macros).t = 0; wake(); },
-  addfrozen: () => { const at = +new Date($('fa').value); if (!at) return toast('Pick when it went in'); store.freezer.push({ id: uid(), recipe: find($('fr').value).number, at }); keep(); freezerLeft(); }, bin: (k) => { store.freezer = store.freezer.filter((f) => f.id !== k); keep(); freezerLeft(); },
-  spinit: (k) => { const f = store.freezer.find((x) => x.id === k); openPint(find(f.recipe)); startCook('load', k); }, ate: (k) => { const f = store.freezer.find((x) => x.id === k); logPint(f.recipe, k); store.freezer = store.freezer.filter((x) => x.id !== k); keep(); freezerLeft(); freezerRight(); toast('Logged. Give it a rating'); },
-  logit: () => { logPint($('er').value); freezerRight(); }, unlog: (k) => { store.log = store.log.filter((l) => l.id !== k); keep(); freezerRight(); }, rate: (k) => { const [id, n] = k.split(':'), l = store.log.find((x) => x.id === id); l.stars = l.stars === +n ? 0 : +n; l.rated = Date.now(); keep(); freezerRight(); refocus('rate', k); },
+  addfrozen: () => { const at = +new Date($('fa').value); if (!at) return toast('Pick when it went in'); store.freezer.push({ id: uid(), recipe: find($('fr').value).number, at }); form = {}; keep(); freezerLeft(); }, bin: (k) => { store.freezer = store.freezer.filter((f) => f.id !== k); keep(); freezerLeft(); },
+  spinit: (k) => { const f = store.freezer.find((x) => x.id === k); openPint(find(f.recipe)); startCook('load', k); }, ate: (k) => { const f = store.freezer.find((x) => x.id === k); logPint(f.recipe, k); store.freezer = store.freezer.filter((x) => x.id !== k); keep(); freezerLeft(); freezerRight(); rateIt(); },
+  logit: () => { logPint($('er').value); freezerRight(); }, unlog: (k) => { const l = store.log.find((x) => x.id === k); if (!l || !confirm(`Remove ${l.name} and its rating?`)) return; store.log = store.log.filter((x) => x !== l); keep(); freezerRight(); }, rate: (k) => { const [id, n] = k.split(':'), l = store.log.find((x) => x.id === id); l.stars = l.stars === +n ? 0 : +n; l.rated = Date.now(); keep(); freezerRight(); refocus('rate', k); },
   guideweek: () => { store.week = guideWeek(); keep(); weekLeft(); weekRight(); }, shuffle: () => { const l = all().map((r) => [Math.random(), r.number]).sort((a, b) => a[0] - b[0]); store.week = DAYS.map((_, i) => l[i][1]); keep(); weekLeft(); weekRight(); },
-  copylist: () => { navigator.clipboard.writeText(shopping().map((i) => `${short(i.name)}: ${amountText(i)}${store.pantry.includes(i.id) ? ' (have)' : ''}`).join('\n')).then(() => toast('Copied'), () => toast('Your browser blocked copying')); },
-  cook: () => startCook(), voice: () => { voice = !voice; if (!voice) window.speechSynthesis?.cancel(); cookShow(voice); }, endcook: stopCook, ckprev: () => cookGo(-1), cknext: () => cookGo(1), timer: (k, b) => startTimer(+k, b),
-  ckfreeze: () => { ACT.freeze(); stopCook(); go('freezer'); }, ckdone: () => { const fid = cook.fid; stopCook(); logPint(recipe.number, fid); if (fid) { store.freezer = store.freezer.filter((f) => f.id !== fid); keep(); } go('freezer'); toast('Logged. Give it a rating'); },
-  play: () => { if (!playing && T >= A.film.dur) T = 0; playing = !playing; wake(); }, speed: () => { speed = speed === 1 ? 2 : speed === 2 ? 4 : 1; $('speed').textContent = speed + '×'; }, sound, follow: () => { follow = true; $('follow').hidden = true; wake(); },
+  copylist: () => { if (!shopping().length) return toast('Pick a pint for a day first'); navigator.clipboard.writeText(shopping().map((i) => `${short(i.name)}: ${amountText(i)}${store.pantry.includes(i.id) ? ' (have)' : ''}`).join('\n')).then(() => toast('Copied'), () => toast('Your browser blocked copying')); },
+  cook: () => startCook(), voice: (_, b) => { voice = !voice; b.textContent = voice ? 'Voice on' : 'Voice off'; if (voice) sayStep(); else window.speechSynthesis?.cancel(); }, endcook: stopCook, ckprev: () => cookGo(-1), cknext: () => cookGo(1), timer: (k, b) => startTimer(+k, b),
+  ckfreeze: () => { ACT.freeze(); stopCook(); go('freezer'); }, ckdone: () => { const fid = cook.fid; stopCook(); logPint(recipe.number, fid); if (fid) { store.freezer = store.freezer.filter((f) => f.id !== fid); keep(); } go('freezer'); rateIt(); },
+  play: () => { if (!playing && T >= A.film.dur) T = 0; playing = !playing; wake(); }, speed: () => { speed = speed === 1 ? 2 : speed === 2 ? 4 : 1; $('speed').textContent = speed + '×'; }, sound, follow: camBack,
 };
 Object.assign(ACT, { syncsetup: () => { setup = true; wrongKey = ''; showSync(); }, synccancel: () => { setup = false; showSync(); }, syncnow: () => syncNow(), syncoff: () => { if (!confirm('Turn off sync on this device? Everything stays on it, but changes stop travelling to your other devices.')) return; disconnect(); showSync(); },
   copykey: () => { navigator.clipboard.writeText(sync.key).then(() => toast('Key copied. Paste it on your other device'), () => toast('Your browser blocked copying')); } });
@@ -305,14 +325,16 @@ ACT.noinstall = () => { $('install').hidden = true; store.tipped = true; keep();
 const refocus = (a, k) => document.querySelector(`[data-act="${a}"][data-k="${k}"]`)?.focus();
 const CHANGE = {
   filter: (v) => { fil = v; pintsLeft(); }, sort: (v) => { sort = v; pintsLeft(); }, left: (v) => { choose(find(v), false); if (view === 'learn') { T = A.film.doneT + 0.9; learnRight(); } else pintsRight(); lab = null; }, right: (v) => { setPair({ r: find(v), label: find(v).name }); pintsRight(); }, macro: (v) => { choose(find(v), false); lazy('macros', Macros).set(recipe, backdrop(recipe)); learnRight(); },
-  name: (v) => (draft.name = v), amt: (v, e) => { const [l, n] = slot(e.dataset.k), x = parseFloat(v.replace(',', '.')); if (x > 0) l[n].amount = Math.min(x, 2000); redraft(); }, have: (_, e) => { const k = e.dataset.k; store.pantry = e.checked ? [...store.pantry, k] : store.pantry.filter((x) => x !== k); keep(); kitchenRight(); }, day: (v, e) => { store.week[+e.dataset.k] = v ? find(v).number : ''; keep(); weekRight(); },
+  name: (v) => { draft.name = v; keepDraft(); }, amt: (v, e) => { const [l, n] = slot(e.dataset.k), x = +parseFloat(v.replace(',', '.')).toFixed(2); setAmount(e.dataset.k, x > 0 ? Math.min(x, 2000) : l[n].amount); }, fr: (v) => (form.r = v), fa: (v) => (form.at = v), er: (v) => (form.e = v), have: (_, e) => { const k = e.dataset.k; store.pantry = e.checked ? [...store.pantry, k] : store.pantry.filter((x) => x !== k); keep(); kitchenRight(); }, day: (v, e) => { store.week[+e.dataset.k] = v ? find(v).number : ''; keep(); weekRight(); },
 };
+const ONCE = new Set(['ate', 'bin', 'unlog', 'logit', 'freeze', 'addfrozen', 'ckfreeze', 'ckdone', 'animate']); let lastAct = '', lastAt = 0; // the next card slides under your finger, so a double tap mustn't take that one too
+const twice = (a) => { const t = performance.now(), d = ONCE.has(a) && a === lastAct && t - lastAt < 500; lastAct = a; lastAt = t; return d; };
 const SHOWS = new Set(['pick', 'random', 'compare', 'unpair', 'wrong', 'part', 'explode', 'restack', 'left', 'right', 'macro']); // these change the picture, so bring it back into view
-document.addEventListener('click', (e) => { const b = e.target.closest('[data-act]'); if (b) { ACT[b.dataset.act](b.dataset.k, b); if (SHOWS.has(b.dataset.act)) showPic(); wake(); } });
+document.addEventListener('click', (e) => { const b = e.target.closest('[data-act]'); if (b) { if (twice(b.dataset.act)) return; ACT[b.dataset.act](b.dataset.k, b); if (SHOWS.has(b.dataset.act)) showPic(); wake(); } });
 document.addEventListener('change', (e) => { const c = e.target.dataset.change; if (c) { CHANGE[c](e.target.value, e.target); if (SHOWS.has(c)) showPic(); wake(); } });
 document.addEventListener('input', (e) => { if (e.target.dataset.input === 'hours') { crystalH = +e.target.value; $('hrs').textContent = `${crystalH} hours in the freezer`; lazy('crystals', Crystals).set(crystalH); wake(); } });
 $('scrub').oninput = (e) => { playing = false; T = (e.target.value / 1000) * A.film.dur; wake(); };
-addEventListener('keydown', (e) => { if (/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)) return; if (cook) { if (e.key === 'ArrowRight') cook.n < cook.s.length - 1 && cookGo(1); if (e.key === 'ArrowLeft') cookGo(-1); if (e.key === 'Escape') stopCook(); return; } if (e.code === 'Space' && e.target.tagName !== 'BUTTON' && filmy()) { e.preventDefault(); ACT.play(); } });
+addEventListener('keydown', (e) => { if (/INPUT|SELECT|TEXTAREA/.test(e.target.tagName) && !(e.code === 'Space' && e.target.id === 'scrub')) return; if (cook) { if (e.key === 'ArrowRight') cook.n < cook.s.length - 1 && cookGo(1); if (e.key === 'ArrowLeft') cookGo(-1); if (e.key === 'Escape') stopCook(); return; } if (e.code === 'Space' && e.target.tagName !== 'BUTTON' && filmy()) { e.preventDefault(); ACT.play(); } });
 // drag an ingredient onto the pint
 let drag = null, dragged = false, ghost = null;
 document.addEventListener('pointerdown', (e) => { dragged = false; const c = e.target.closest('.chip'); if (c && e.pointerType !== 'touch') { drag = { c, x: e.clientX, y: e.clientY }; e.preventDefault(); } });
@@ -324,9 +346,20 @@ let downAt; canvas.addEventListener('pointerdown', (e) => (downAt = [e.clientX, 
 setInterval(() => { if (view === 'freezer' && !cook && !/SELECT|INPUT/.test(document.activeElement.tagName)) freezerLeft(); }, 60000);
 
 // ---------- as an app on a phone or tablet
-document.addEventListener('visibilitychange', () => { if (!document.hidden && cook) stayAwake(); });
-canvas.addEventListener('webglcontextrestored', () => location.reload()); // iOS can drop the 3D view while the app is in the background; everything is saved, so start it again
-if (location.protocol === 'https:') navigator.serviceWorker?.register('sw.js').catch(() => {}); navigator.storage?.persist?.().catch?.(() => {});
+const PLACE = 'creami3d-place', markPlace = (auto) => { try { localStorage.setItem(PLACE, JSON.stringify({ auto, at: Date.now(), view, learn, y: scrollY, cook: cook && { r: recipe.number, n: cook.n, fid: cook.fid } })); } catch {} };
+let leaving = false; const restart = () => { markPlace(true); leaving = true; location.reload(); };
+document.addEventListener('visibilitychange', () => { if (document.hidden) { if (!leaving) markPlace(false); setNoise(0, 0); return; } localStorage.removeItem(PLACE); if (cook) stayAwake(); audio?.resume?.(); });
+canvas.addEventListener('webglcontextrestored', restart); // iOS can drop the 3D view while the app is in the background, so start again where you were
+matchMedia('(orientation: portrait)').addEventListener('change', () => { camBack(); if (scrollY < 100) toTop(); });
+// A new version downloads in the background (see sw.js). Switch to it when that can't interrupt anything: before you've touched the app, or once you've left it.
+if (location.protocol === 'https:' && navigator.serviceWorker) {
+  const sw = navigator.serviceWorker; let reg, used = false, swap = false; for (const k of ['pointerdown', 'keydown']) addEventListener(k, () => (used = true), true);
+  const offer = () => { if (!reg?.waiting || !sw.controller || cook || setup || typing() || (used && !document.hidden)) return; swap = true; reg.waiting.postMessage('go'); };
+  sw.addEventListener('controllerchange', () => { if (swap) restart(); });
+  sw.register('sw.js', { updateViaCache: 'none' }).then((r) => { reg = r; offer(); r.addEventListener('updatefound', () => { const w = r.installing; w.addEventListener('statechange', () => { if (w.state === 'installed') offer(); }); }); }).catch(() => {});
+  document.addEventListener('visibilitychange', () => { if (document.hidden) return offer(); used = false; reg?.update().catch(() => {}); });
+}
+navigator.storage?.persist?.().catch?.(() => {});
 const apple = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1), standalone = navigator.standalone || matchMedia('(display-mode: standalone)').matches;
 if (apple && !standalone && !store.tipped) $('install').hidden = false;
 
@@ -334,13 +367,17 @@ syncNow();
 
 // ---------- go
 choose(find(location.hash.slice(1)) || data.recipes.find((r) => r.mix_in.length) || data.recipes[0]); go('pints');
+try { // back to where you were, if the app had to restart itself or was closed in the middle of cooking
+  const p = JSON.parse(localStorage.getItem(PLACE)); localStorage.removeItem(PLACE);
+  if (p && Date.now() - p.at < 18e5) { if (p.cook && find(p.cook.r)) { openPint(find(p.cook.r)); startCook(0, store.freezer.some((f) => f.id === p.cook.fid) ? p.cook.fid : null, p.cook.n); } else if (p.auto && ['pints', 'build', 'kitchen', 'learn', 'freezer', 'week'].includes(p.view)) { if (['wrong', 'crystals', 'macros', 'machine'].includes(p.learn)) learn = p.learn; go(p.view); if (stacked.matches) scrollTo(0, p.y || 0); } }
+} catch {}
 let prev = performance.now(), slow = 0, sharp = renderer.getPixelRatio();
-function adapt(ms) { slow = ms > 24 && ms < 200 ? slow + 1 : Math.max(0, slow - 2); if (slow > 45 && sharp > 0.8) { slow = 0; sharp = Math.max(0.8, sharp * 0.8); renderer.setPixelRatio(sharp); resize(); } } // sustained lag: trade sharpness for smoothness
+function adapt(ms) { slow = ms > 40 && ms < 200 ? slow + 1 : Math.max(0, slow - 2); if (slow > 45 && sharp > 0.8) { slow = 0; sharp = Math.max(0.8, sharp * 0.8); renderer.setPixelRatio(sharp); resize(); } } // sustained lag: trade sharpness for smoothness. Low Power Mode holds everything at 33 ms, which isn't lag
 function frame(dt) {
   const run = playing && filmy(), s3 = scene3d();
   if (run) { adapt(dt * 1000); T += dt * speed; const end = loop ? loop[1] - 0.02 : A.film.dur; if (T >= end) { if (loop) T = loop[0] + 0.01; else { T = end; playing = false; } } }
   if (s3?.frame?.(dt)) wake(); if (bits.visible) { tumbling(dt); wake(); }
-  controls.update(); if (run || dirty > 0) { dirty--; draw(); if (filmy()) ui(); }
+  controls.update(); hold(); if (run || dirty > 0) { dirty--; draw(); if (filmy()) ui(); }
 }
 renderer.setAnimationLoop((now) => { const dt = Math.min(0.1, (now - prev) / 1000); prev = now; frame(dt); });
-window.creami = { A, get B() { return B; }, act: ACT, change: CHANGE, store, renderer, get T() { return T; }, get film() { return A.film; }, seek(t) { playing = false; T = clamp(t, 0, A.film.dur); draw(); ui(); }, choose: (n) => { choose(find(n), false); playing = false; }, step: (dt = 0.016) => { wake(); frame(dt); }, get view() { return view; }, get cook() { return cook; } };
+window.creami = { A, camera, get B() { return B; }, act: ACT, change: CHANGE, store, renderer, get T() { return T; }, get film() { return A.film; }, seek(t) { playing = false; T = clamp(t, 0, A.film.dur); draw(); ui(); }, choose: (n) => { choose(find(n), false); playing = false; }, step: (dt = 0.016) => { wake(); frame(dt); }, get view() { return view; }, get cook() { return cook; } };

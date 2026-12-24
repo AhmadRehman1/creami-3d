@@ -37,5 +37,5 @@
 <p id="error" hidden></p>
 <p id="install" hidden><span>Want this as an app? Tap Share <svg viewBox="0 0 20 24" width="15" height="18" aria-hidden="true"><path d="M10 15V2M6 6l4-4 4 4M5 9H2v13h16V9h-3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>, then <b>Add to Home Screen</b>.</span><button class="b" data-act="noinstall">Got it</button></p>
 <script>if (!(window.HTMLScriptElement && HTMLScriptElement.supports && HTMLScriptElement.supports('importmap'))) { var e = document.getElementById('error'); e.hidden = false; e.textContent = 'This needs a newer browser. On an iPhone or iPad, update to iOS 16.4 or later.'; }</script>
-<script type="module" src="src/main.js"></script>
+<script type="module" src="src/main.js" onerror="var e = document.getElementById('error'); e.hidden = false; e.textContent = 'Part of the app did not load. Check your signal, then close it and open it again.'"></script>
 </body></html>
