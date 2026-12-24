@@ -33,6 +33,7 @@ Your own pints, freezer, ratings and week are saved on the device you use, unles
 | `src/parse.js` | Reads pasted recipes |
 | `src/store.js` | Saves your data on the device |
 | `src/sync.js` | Merges it with your other devices |
+| `src/place.js` | Keeps your place in the text when the phone or iPad is turned |
 | `src/main.js` | Every screen and button |
 | `sw.js` | Keeps a copy on the device for offline use |
 | `stamp.py` | Tells phones there is a new version. Run `python stamp.py` after changing any file, before committing |

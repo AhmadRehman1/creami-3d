@@ -13,8 +13,9 @@ const FILES = {
   'src/explore.js': 'bf201b4a3f97',
   'src/ingredients.js': '6839af48095f',
   'src/machine.js': '44426ce54d63',
-  'src/main.js': '32c19c5f2979',
+  'src/main.js': '7c9be4bd05a5',
   'src/parse.js': 'd8b409a40b8c',
+  'src/place.js': 'b59758161ca0',
   'src/shapes.js': '7c4f4177c380',
   'src/stage.js': 'c534a264edb0',
   'src/store.js': '71f72f8d1241',
@@ -27,7 +28,7 @@ const FILES = {
   'vendor/three.module.min.js': '08fd7545d13d',
   'vendor/bricolage-grotesque-latin-wght-normal.woff2': '183c5d98c55e',
 };
-const CACHE = 'creami-3d-a83b83229f';
+const CACHE = 'creami-3d-926c5bc6b3';
 const print = async (b) => [...new Uint8Array(await crypto.subtle.digest('SHA-256', b))].slice(0, 6).map((x) => x.toString(16).padStart(2, '0')).join('');
 self.addEventListener('install', (e) => e.waitUntil((async () => {
   const c = await caches.open(CACHE);

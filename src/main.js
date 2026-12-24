@@ -6,6 +6,7 @@ import { Stage, makeEnv } from './stage.js';
 import { Board, Crystals, Macros, Parts, PARTS, MACRO } from './explore.js';
 import { parseRecipe, asRecipe } from './parse.js';
 import { store, save, uid } from './store.js';
+import { keepPlace } from './place.js';
 import { sync, syncNow, connect, disconnect, onSync, KEY_LINK, KEYS_LINK, REPO_LINK } from './sync.js';
 
 const $ = (id) => document.getElementById(id), { clamp } = THREE.MathUtils;
@@ -350,7 +351,8 @@ const PLACE = 'creami3d-place', markPlace = (auto) => { try { localStorage.setIt
 let leaving = false; const restart = () => { markPlace(true); leaving = true; location.reload(); };
 document.addEventListener('visibilitychange', () => { if (document.hidden) { if (!leaving) markPlace(false); setNoise(0, 0); return; } localStorage.removeItem(PLACE); if (cook) stayAwake(); audio?.resume?.(); });
 canvas.addEventListener('webglcontextrestored', restart); // iOS can drop the 3D view while the app is in the background, so start again where you were
-matchMedia('(orientation: portrait)').addEventListener('change', () => { camBack(); if (scrollY < 100) toTop(); });
+matchMedia('(orientation: portrait)').addEventListener('change', camBack);
+keepPlace({ stacked, busy: () => !!cook });
 // A new version downloads in the background (see sw.js). Switch to it when that can't interrupt anything: before you've touched the app, or once you've left it.
 if (location.protocol === 'https:' && navigator.serviceWorker) {
   const sw = navigator.serviceWorker; let reg, used = false, swap = false; for (const k of ['pointerdown', 'keydown']) addEventListener(k, () => (used = true), true);
