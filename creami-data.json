@@ -1,0 +1,2051 @@
+{
+  "about": "Export of the Ninja Creami project. Macros are per whole pint, include mix-ins, and are approximate. carbs_g and fat_g are null for recipes 11-30 because the guide never gave them.",
+  "method": [
+    "Measure into the pint, on the scale. Tare after each ingredient. Milk in grams is fine (1 ml ≈ 1 g).",
+    "Blend, don't stir. Use a stick blender or shaker for 30–60 s so the protein and xanthan fully dissolve. Clumps of xanthan = slimy spots.",
+    "Xanthan dose: 0.5 g for bases with 100 g+ Greek yoghurt; 0.7 g for milk + whey bases; 1 g max. About ¼ tsp ≈ 0.7 g if you have no fine scale. Sprinkle it onto the protein powder first, then blend.",
+    "Stay under the MAX FILL line. Overfilling is the main cause of a crumbly, unspun top.",
+    "Freeze flat, lid on, 24 h. Level surface = even spin.",
+    "Spin on Lite Ice Cream (or Ice Cream). Powdery after the first spin is normal for low-fat bases.",
+    "Re-spin fix: add 15–30 ml milk, re-spin once. Still powdery? Another 15 ml and re-spin. Never more than two re-spins or it goes soupy.",
+    "Mix-ins last: dig a hole down the middle, add chunks or fruit, run Mix-in.",
+    "Leftovers: smooth the top flat before refreezing, then re-spin from frozen next time."
+  ],
+  "mix_in_rules": [
+    "Keep mix-ins to 50–80 g of fruit or 10–25 g of anything rich, or the machine struggles.",
+    "Fruit straight from frozen; break big berries up first.",
+    "PB: microwave 10 s so it drizzles into ribbons instead of one lump.",
+    "Any base + any mix-in works. Swap freely: e.g. 13 Salted golden caramel + raspberries, or 26 Chocolate froyo + PB."
+  ],
+  "recipes": [
+    {
+      "number": 1,
+      "name": "Vanilla protein base",
+      "kcal": 295,
+      "protein_g": 34,
+      "carbs_g": 21,
+      "fat_g": 8,
+      "base": [
+        {
+          "id": "milk",
+          "name": "Semi-skimmed milk",
+          "amount": 380,
+          "unit": "g",
+          "optional": false
+        },
+        {
+          "id": "whey",
+          "name": "Vanilla Impact Whey",
+          "amount": 30,
+          "unit": "g",
+          "optional": false
+        },
+        {
+          "id": "syrup",
+          "name": "MyProtein Sugar-Free Golden Syrup",
+          "amount": 15,
+          "unit": "ml",
+          "optional": false
+        },
+        {
+          "id": "xanthan",
+          "name": "Xanthan gum",
+          "amount": 0.7,
+          "unit": "g",
+          "optional": false
+        }
+      ],
+      "mix_in": [],
+      "notes": "The template. Once this works, every other recipe is just a tweak."
+    },
+    {
+      "number": 2,
+      "name": "Raspberry ripple",
+      "kcal": 300,
+      "protein_g": 39,
+      "carbs_g": 21,
+      "fat_g": 6,
+      "base": [
+        {
+          "id": "milk",
+          "name": "Semi-skimmed milk",
+          "amount": 230,
+          "unit": "g",
+          "optional": false
+        },
+        {
+          "id": "yoghurt",
+          "name": "0% Greek yoghurt or skyr",
+          "amount": 100,
+          "unit": "g",
+          "optional": false
+        },
+        {
+          "id": "whey",
+          "name": "Vanilla Impact Whey",
+          "amount": 30,
+          "unit": "g",
+          "optional": false
+        },
+        {
+          "id": "syrup",
+          "name": "MyProtein Sugar-Free Golden Syrup",
+          "amount": 15,
+          "unit": "ml",
+          "optional": false
+        },
+        {
+          "id": "xanthan",
+          "name": "Xanthan gum",
+          "amount": 0.5,
+          "unit": "g",
+          "optional": false
+        }
+      ],
+      "mix_in": [
+        {
+          "id": "raspberries",
+          "name": "Frozen raspberries",
+          "amount": 80,
+          "unit": "g",
+          "optional": false
+        }
+      ],
+      "notes": "Blend the base only. Roughly crush the raspberries, add after spinning."
+    },
+    {
+      "number": 3,
+      "name": "Mixed berry cheesecake",
+      "kcal": 300,
+      "protein_g": 42,
+      "carbs_g": 21,
+      "fat_g": 5,
+      "base": [
+        {
+          "id": "milk",
+          "name": "Semi-skimmed milk",
+          "amount": 150,
+          "unit": "g",
+          "optional": false
+        },
+        {
+          "id": "yoghurt",
+          "name": "0% Greek yoghurt or skyr",
+          "amount": 150,
+          "unit": "g",
+          "optional": false
+        },
+        {
+          "id": "whey",
+          "name": "Vanilla Impact Whey",
+          "amount": 30,
+          "unit": "g",
+          "optional": false
+        },
+        {
+          "id": "syrup",
+          "name": "MyProtein Sugar-Free Golden Syrup",
+          "amount": 15,
+          "unit": "ml",
+          "optional": false
+        },
+        {
+          "id": "xanthan",
+          "name": "Xanthan gum",
+          "amount": 0.5,
+          "unit": "g",
+          "optional": false
+        },
+        {
+          "id": "berries",
+          "name": "Frozen mixed berries",
+          "amount": 100,
+          "unit": "g",
+          "optional": false
+        },
+        {
+          "id": "salt",
+          "name": "Salt",
+          "amount": 1,
+          "unit": "pinch",
+          "optional": true
+        }
+      ],
+      "mix_in": [],
+      "notes": "Berries are blended into the base. The pinch of salt is optional."
+    },
+    {
+      "number": 4,
+      "name": "Choc peanut butter swirl",
+      "kcal": 415,
+      "protein_g": 40,
+      "carbs_g": 25,
+      "fat_g": 17,
+      "base": [
+        {
+          "id": "milk",
+          "name": "Semi-skimmed milk",
+          "amount": 380,
+          "unit": "g",
+          "optional": false
+        },
+        {
+          "id": "whey",
+          "name": "Vanilla Impact Whey",
+          "amount": 30,
+          "unit": "g",
+          "optional": false
+        },
+        {
+          "id": "cocoa",
+          "name": "Cocoa powder (unsweetened)",
+          "amount": 8,
+          "unit": "g",
+          "optional": false
+        },
+        {
+          "id": "syrup",
+          "name": "MyProtein Sugar-Free Golden Syrup",
+          "amount": 15,
+          "unit": "ml",
+          "optional": false
+        },
+        {
+          "id": "xanthan",
+          "name": "Xanthan gum",
+          "amount": 0.7,
+          "unit": "g",
+          "optional": false
+        }
+      ],
+      "mix_in": [
+        {
+          "id": "pb",
+          "name": "MyProtein All-Natural Peanut Butter",
+          "amount": 15,
+          "unit": "g",
+          "optional": false
+        }
+      ],
+      "notes": "Microwave the peanut butter 10 s and drizzle into the hole before Mix-in for ribbons."
+    },
+    {
+      "number": 5,
+      "name": "Double chocolate",
+      "kcal": 335,
+      "protein_g": 36,
+      "carbs_g": 23,
+      "fat_g": 11,
+      "base": [
+        {
+          "id": "milk",
+          "name": "Semi-skimmed milk",
+          "amount": 380,
+          "unit": "g",
+          "optional": false
+        },
+        {
+          "id": "whey",
+          "name": "Vanilla Impact Whey",
+          "amount": 30,
+          "unit": "g",
+          "optional": false
+        },
+        {
+          "id": "cocoa",
+          "name": "Cocoa powder (unsweetened)",
+          "amount": 12,
+          "unit": "g",
+          "optional": false
+        },
+        {
+          "id": "syrup",
+          "name": "MyProtein Sugar-Free Golden Syrup",
+          "amount": 20,
+          "unit": "ml",
+          "optional": false
+        },
+        {
+          "id": "xanthan",
+          "name": "Xanthan gum",
+          "amount": 0.7,
+          "unit": "g",
+          "optional": false
+        }
+      ],
+      "mix_in": [],
+      "notes": "Expect to need the 30 ml milk re-spin. For darker chocolate use up to 15 g cocoa (+10 kcal)."
+    },
+    {
+      "number": 6,
+      "name": "Mocha",
+      "kcal": 285,
+      "protein_g": 32,
+      "carbs_g": 18,
+      "fat_g": 9,
+      "base": [
+        {
+          "id": "milk",
+          "name": "Semi-skimmed milk",
+          "amount": 300,
+          "unit": "g",
+          "optional": false
+        },
+        {
+          "id": "coffee",
+          "name": "Cooled strong coffee",
+          "amount": 80,
+          "unit": "ml",
+          "optional": false
+        },
+        {
+          "id": "whey",
+          "name": "Vanilla Impact Whey",
+          "amount": 30,
+          "unit": "g",
+          "optional": false
+        },
+        {
+          "id": "cocoa",
+          "name": "Cocoa powder (unsweetened)",
+          "amount": 8,
+          "unit": "g",
+          "optional": false
+        },
+        {
+          "id": "syrup",
+          "name": "MyProtein Sugar-Free Golden Syrup",
+          "amount": 15,
+          "unit": "ml",
+          "optional": false
+        },
+        {
+          "id": "xanthan",
+          "name": "Xanthan gum",
+          "amount": 0.7,
+          "unit": "g",
+          "optional": false
+        }
+      ],
+      "mix_in": [],
+      "notes": "Or use 2 tsp instant coffee in the milk."
+    },
+    {
+      "number": 7,
+      "name": "Berry frozen yoghurt sorbet",
+      "kcal": 265,
+      "protein_g": 38,
+      "carbs_g": 20,
+      "fat_g": 3,
+      "base": [
+        {
+          "id": "yoghurt",
+          "name": "0% Greek yoghurt or skyr",
+          "amount": 200,
+          "unit": "g",
+          "optional": false
+        },
+        {
+          "id": "berries",
+          "name": "Frozen mixed berries",
+          "amount": 180,
+          "unit": "g",
+          "optional": false
+        },
+        {
+          "id": "milk",
+          "name": "Semi-skimmed milk",
+          "amount": 40,
+          "unit": "g",
+          "optional": false
+        },
+        {
+          "id": "whey",
+          "name": "Vanilla Impact Whey",
+          "amount": 20,
+          "unit": "g",
+          "optional": false
+        },
+        {
+          "id": "syrup",
+          "name": "MyProtein Sugar-Free Golden Syrup",
+          "amount": 20,
+          "unit": "ml",
+          "optional": false
+        },
+        {
+          "id": "xanthan",
+          "name": "Xanthan gum",
+          "amount": 0.5,
+          "unit": "g",
+          "optional": false
+        }
+      ],
+      "mix_in": [],
+      "notes": "Blend until smooth."
+    },
+    {
+      "number": 8,
+      "name": "Banana choc PB",
+      "kcal": 410,
+      "protein_g": 36,
+      "carbs_g": 38,
+      "fat_g": 14,
+      "base": [
+        {
+          "id": "milk",
+          "name": "Semi-skimmed milk",
+          "amount": 300,
+          "unit": "g",
+          "optional": false
+        },
+        {
+          "id": "banana",
+          "name": "Ripe banana",
+          "amount": 80,
+          "unit": "g",
+          "optional": false
+        },
+        {
+          "id": "whey",
+          "name": "Vanilla Impact Whey",
+          "amount": 30,
+          "unit": "g",
+          "optional": false
+        },
+        {
+          "id": "cocoa",
+          "name": "Cocoa powder (unsweetened)",
+          "amount": 6,
+          "unit": "g",
+          "optional": false
+        },
+        {
+          "id": "syrup",
+          "name": "MyProtein Sugar-Free Golden Syrup",
+          "amount": 10,
+          "unit": "ml",
+          "optional": false
+        },
+        {
+          "id": "xanthan",
+          "name": "Xanthan gum",
+          "amount": 0.7,
+          "unit": "g",
+          "optional": false
+        }
+      ],
+      "mix_in": [
+        {
+          "id": "pb",
+          "name": "MyProtein All-Natural Peanut Butter",
+          "amount": 10,
+          "unit": "g",
+          "optional": false
+        }
+      ],
+      "notes": "Highest carb pint of the first ten; best after training."
+    },
+    {
+      "number": 9,
+      "name": "Greek frozen yoghurt",
+      "kcal": 275,
+      "protein_g": 45,
+      "carbs_g": 16,
+      "fat_g": 3,
+      "base": [
+        {
+          "id": "yoghurt",
+          "name": "0% Greek yoghurt or skyr",
+          "amount": 300,
+          "unit": "g",
+          "optional": false
+        },
+        {
+          "id": "milk",
+          "name": "Semi-skimmed milk",
+          "amount": 120,
+          "unit": "g",
+          "optional": false
+        },
+        {
+          "id": "whey",
+          "name": "Vanilla Impact Whey",
+          "amount": 15,
+          "unit": "g",
+          "optional": false
+        },
+        {
+          "id": "syrup",
+          "name": "MyProtein Sugar-Free Golden Syrup",
+          "amount": 25,
+          "unit": "ml",
+          "optional": false
+        },
+        {
+          "id": "xanthan",
+          "name": "Xanthan gum",
+          "amount": 0.5,
+          "unit": "g",
+          "optional": false
+        }
+      ],
+      "mix_in": [],
+      "notes": "Spin on Frozen Yogurt if your model has it."
+    },
+    {
+      "number": 10,
+      "name": "PB & raspberry",
+      "kcal": 370,
+      "protein_g": 40,
+      "carbs_g": 23,
+      "fat_g": 13,
+      "base": [
+        {
+          "id": "milk",
+          "name": "Semi-skimmed milk",
+          "amount": 300,
+          "unit": "g",
+          "optional": false
+        },
+        {
+          "id": "yoghurt",
+          "name": "0% Greek yoghurt or skyr",
+          "amount": 50,
+          "unit": "g",
+          "optional": false
+        },
+        {
+          "id": "whey",
+          "name": "Vanilla Impact Whey",
+          "amount": 30,
+          "unit": "g",
+          "optional": false
+        },
+        {
+          "id": "pb",
+          "name": "MyProtein All-Natural Peanut Butter",
+          "amount": 12,
+          "unit": "g",
+          "optional": false
+        },
+        {
+          "id": "syrup",
+          "name": "MyProtein Sugar-Free Golden Syrup",
+          "amount": 15,
+          "unit": "ml",
+          "optional": false
+        },
+        {
+          "id": "xanthan",
+          "name": "Xanthan gum",
+          "amount": 0.6,
+          "unit": "g",
+          "optional": false
+        }
+      ],
+      "mix_in": [
+        {
+          "id": "raspberries",
+          "name": "Frozen raspberries",
+          "amount": 60,
+          "unit": "g",
+          "optional": false
+        }
+      ],
+      "notes": "Blend smooth peanut butter into the base."
+    },
+    {
+      "number": 11,
+      "name": "Peanut butter",
+      "kcal": 440,
+      "protein_g": 40,
+      "carbs_g": null,
+      "fat_g": null,
+      "base": [
+        {
+          "id": "milk",
+          "name": "Semi-skimmed milk",
+          "amount": 360,
+          "unit": "g",
+          "optional": false
+        },
+        {
+          "id": "whey",
+          "name": "Vanilla Impact Whey",
+          "amount": 30,
+          "unit": "g",
+          "optional": false
+        },
+        {
+          "id": "pb",
+          "name": "MyProtein All-Natural Peanut Butter",
+          "amount": 15,
+          "unit": "g",
+          "optional": false
+        },
+        {
+          "id": "syrup",
+          "name": "MyProtein Sugar-Free Golden Syrup",
+          "amount": 15,
+          "unit": "ml",
+          "optional": false
+        },
+        {
+          "id": "xanthan",
+          "name": "Xanthan gum",
+          "amount": 0.6,
+          "unit": "g",
+          "optional": false
+        }
+      ],
+      "mix_in": [
+        {
+          "id": "pb",
+          "name": "MyProtein All-Natural Peanut Butter",
+          "amount": 10,
+          "unit": "g",
+          "optional": false
+        }
+      ],
+      "notes": "Warm the mix-in peanut butter and drizzle."
+    },
+    {
+      "number": 12,
+      "name": "Chocolate raspberry",
+      "kcal": 330,
+      "protein_g": 35,
+      "carbs_g": null,
+      "fat_g": null,
+      "base": [
+        {
+          "id": "milk",
+          "name": "Semi-skimmed milk",
+          "amount": 350,
+          "unit": "g",
+          "optional": false
+        },
+        {
+          "id": "whey",
+          "name": "Vanilla Impact Whey",
+          "amount": 30,
+          "unit": "g",
+          "optional": false
+        },
+        {
+          "id": "cocoa",
+          "name": "Cocoa powder (unsweetened)",
+          "amount": 10,
+          "unit": "g",
+          "optional": false
+        },
+        {
+          "id": "syrup",
+          "name": "MyProtein Sugar-Free Golden Syrup",
+          "amount": 20,
+          "unit": "ml",
+          "optional": false
+        },
+        {
+          "id": "xanthan",
+          "name": "Xanthan gum",
+          "amount": 0.7,
+          "unit": "g",
+          "optional": false
+        }
+      ],
+      "mix_in": [
+        {
+          "id": "raspberries",
+          "name": "Frozen raspberries",
+          "amount": 60,
+          "unit": "g",
+          "optional": false
+        }
+      ],
+      "notes": null
+    },
+    {
+      "number": 13,
+      "name": "Salted golden caramel",
+      "kcal": 355,
+      "protein_g": 36,
+      "carbs_g": null,
+      "fat_g": null,
+      "base": [
+        {
+          "id": "milk",
+          "name": "Semi-skimmed milk",
+          "amount": 380,
+          "unit": "g",
+          "optional": false
+        },
+        {
+          "id": "whey",
+          "name": "Vanilla Impact Whey",
+          "amount": 30,
+          "unit": "g",
+          "optional": false
+        },
+        {
+          "id": "syrup",
+          "name": "MyProtein Sugar-Free Golden Syrup",
+          "amount": 25,
+          "unit": "ml",
+          "optional": false
+        },
+        {
+          "id": "salt",
+          "name": "Salt",
+          "amount": 1,
+          "unit": "pinch",
+          "optional": false
+        },
+        {
+          "id": "xanthan",
+          "name": "Xanthan gum",
+          "amount": 0.7,
+          "unit": "g",
+          "optional": false
+        }
+      ],
+      "mix_in": [
+        {
+          "id": "pb",
+          "name": "MyProtein All-Natural Peanut Butter",
+          "amount": 10,
+          "unit": "g",
+          "optional": false
+        }
+      ],
+      "notes": "Warm the peanut butter and drizzle."
+    },
+    {
+      "number": 14,
+      "name": "Vanilla berry swirl",
+      "kcal": 320,
+      "protein_g": 34,
+      "carbs_g": null,
+      "fat_g": null,
+      "base": [
+        {
+          "id": "milk",
+          "name": "Semi-skimmed milk",
+          "amount": 380,
+          "unit": "g",
+          "optional": false
+        },
+        {
+          "id": "whey",
+          "name": "Vanilla Impact Whey",
+          "amount": 30,
+          "unit": "g",
+          "optional": false
+        },
+        {
+          "id": "syrup",
+          "name": "MyProtein Sugar-Free Golden Syrup",
+          "amount": 15,
+          "unit": "ml",
+          "optional": false
+        },
+        {
+          "id": "xanthan",
+          "name": "Xanthan gum",
+          "amount": 0.7,
+          "unit": "g",
+          "optional": false
+        }
+      ],
+      "mix_in": [
+        {
+          "id": "berries",
+          "name": "Frozen mixed berries",
+          "amount": 80,
+          "unit": "g",
+          "optional": false
+        }
+      ],
+      "notes": "Crush the berries."
+    },
+    {
+      "number": 15,
+      "name": "Choc PB cup",
+      "kcal": 480,
+      "protein_g": 41,
+      "carbs_g": null,
+      "fat_g": null,
+      "base": [
+        {
+          "id": "milk",
+          "name": "Semi-skimmed milk",
+          "amount": 380,
+          "unit": "g",
+          "optional": false
+        },
+        {
+          "id": "whey",
+          "name": "Vanilla Impact Whey",
+          "amount": 30,
+          "unit": "g",
+          "optional": false
+        },
+        {
+          "id": "cocoa",
+          "name": "Cocoa powder (unsweetened)",
+          "amount": 10,
+          "unit": "g",
+          "optional": false
+        },
+        {
+          "id": "syrup",
+          "name": "MyProtein Sugar-Free Golden Syrup",
+          "amount": 15,
+          "unit": "ml",
+          "optional": false
+        },
+        {
+          "id": "xanthan",
+          "name": "Xanthan gum",
+          "amount": 0.7,
+          "unit": "g",
+          "optional": false
+        }
+      ],
+      "mix_in": [
+        {
+          "id": "pb",
+          "name": "MyProtein All-Natural Peanut Butter",
+          "amount": 15,
+          "unit": "g",
+          "optional": false
+        },
+        {
+          "id": "darkchoc",
+          "name": "Dark chocolate",
+          "amount": 10,
+          "unit": "g",
+          "optional": true
+        }
+      ],
+      "notes": "Use 85% dark chocolate, chopped."
+    },
+    {
+      "number": 16,
+      "name": "Choc berry (black forest style)",
+      "kcal": 355,
+      "protein_g": 36,
+      "carbs_g": null,
+      "fat_g": null,
+      "base": [
+        {
+          "id": "milk",
+          "name": "Semi-skimmed milk",
+          "amount": 380,
+          "unit": "g",
+          "optional": false
+        },
+        {
+          "id": "whey",
+          "name": "Vanilla Impact Whey",
+          "amount": 30,
+          "unit": "g",
+          "optional": false
+        },
+        {
+          "id": "cocoa",
+          "name": "Cocoa powder (unsweetened)",
+          "amount": 10,
+          "unit": "g",
+          "optional": false
+        },
+        {
+          "id": "syrup",
+          "name": "MyProtein Sugar-Free Golden Syrup",
+          "amount": 20,
+          "unit": "ml",
+          "optional": false
+        },
+        {
+          "id": "xanthan",
+          "name": "Xanthan gum",
+          "amount": 0.7,
+          "unit": "g",
+          "optional": false
+        }
+      ],
+      "mix_in": [
+        {
+          "id": "berries",
+          "name": "Frozen mixed berries",
+          "amount": 80,
+          "unit": "g",
+          "optional": false
+        }
+      ],
+      "notes": null
+    },
+    {
+      "number": 17,
+      "name": "Lemon cheesecake",
+      "kcal": 365,
+      "protein_g": 44,
+      "carbs_g": null,
+      "fat_g": null,
+      "base": [
+        {
+          "id": "milk",
+          "name": "Semi-skimmed milk",
+          "amount": 200,
+          "unit": "g",
+          "optional": false
+        },
+        {
+          "id": "yoghurt",
+          "name": "0% Greek yoghurt or skyr",
+          "amount": 150,
+          "unit": "g",
+          "optional": false
+        },
+        {
+          "id": "whey",
+          "name": "Vanilla Impact Whey",
+          "amount": 30,
+          "unit": "g",
+          "optional": false
+        },
+        {
+          "id": "syrup",
+          "name": "MyProtein Sugar-Free Golden Syrup",
+          "amount": 20,
+          "unit": "ml",
+          "optional": false
+        },
+        {
+          "id": "lemonzest",
+          "name": "Lemon zest",
+          "amount": 1,
+          "unit": "lemon",
+          "optional": true
+        },
+        {
+          "id": "lemonjuice",
+          "name": "Lemon juice",
+          "amount": 15,
+          "unit": "ml",
+          "optional": true
+        },
+        {
+          "id": "xanthan",
+          "name": "Xanthan gum",
+          "amount": 0.5,
+          "unit": "g",
+          "optional": false
+        }
+      ],
+      "mix_in": [
+        {
+          "id": "digestive",
+          "name": "Digestive biscuit",
+          "amount": 1,
+          "unit": "biscuit",
+          "optional": true
+        }
+      ],
+      "notes": "Crush the biscuit."
+    },
+    {
+      "number": 18,
+      "name": "Banana bread",
+      "kcal": 390,
+      "protein_g": 34,
+      "carbs_g": null,
+      "fat_g": null,
+      "base": [
+        {
+          "id": "milk",
+          "name": "Semi-skimmed milk",
+          "amount": 300,
+          "unit": "g",
+          "optional": false
+        },
+        {
+          "id": "banana",
+          "name": "Ripe banana",
+          "amount": 80,
+          "unit": "g",
+          "optional": false
+        },
+        {
+          "id": "whey",
+          "name": "Vanilla Impact Whey",
+          "amount": 30,
+          "unit": "g",
+          "optional": false
+        },
+        {
+          "id": "syrup",
+          "name": "MyProtein Sugar-Free Golden Syrup",
+          "amount": 10,
+          "unit": "ml",
+          "optional": false
+        },
+        {
+          "id": "cinnamon",
+          "name": "Ground cinnamon",
+          "amount": 1,
+          "unit": "tsp",
+          "optional": false
+        },
+        {
+          "id": "xanthan",
+          "name": "Xanthan gum",
+          "amount": 0.6,
+          "unit": "g",
+          "optional": false
+        }
+      ],
+      "mix_in": [
+        {
+          "id": "pb",
+          "name": "MyProtein All-Natural Peanut Butter",
+          "amount": 10,
+          "unit": "g",
+          "optional": false
+        }
+      ],
+      "notes": null
+    },
+    {
+      "number": 19,
+      "name": "Banana split",
+      "kcal": 400,
+      "protein_g": 33,
+      "carbs_g": null,
+      "fat_g": null,
+      "base": [
+        {
+          "id": "milk",
+          "name": "Semi-skimmed milk",
+          "amount": 300,
+          "unit": "g",
+          "optional": false
+        },
+        {
+          "id": "banana",
+          "name": "Ripe banana",
+          "amount": 80,
+          "unit": "g",
+          "optional": false
+        },
+        {
+          "id": "whey",
+          "name": "Vanilla Impact Whey",
+          "amount": 30,
+          "unit": "g",
+          "optional": false
+        },
+        {
+          "id": "syrup",
+          "name": "MyProtein Sugar-Free Golden Syrup",
+          "amount": 10,
+          "unit": "ml",
+          "optional": false
+        },
+        {
+          "id": "xanthan",
+          "name": "Xanthan gum",
+          "amount": 0.6,
+          "unit": "g",
+          "optional": false
+        }
+      ],
+      "mix_in": [
+        {
+          "id": "raspberries",
+          "name": "Frozen raspberries",
+          "amount": 50,
+          "unit": "g",
+          "optional": false
+        },
+        {
+          "id": "darkchoc",
+          "name": "Dark chocolate",
+          "amount": 10,
+          "unit": "g",
+          "optional": true
+        }
+      ],
+      "notes": null
+    },
+    {
+      "number": 20,
+      "name": "Mocha chip",
+      "kcal": 340,
+      "protein_g": 34,
+      "carbs_g": null,
+      "fat_g": null,
+      "base": [
+        {
+          "id": "milk",
+          "name": "Semi-skimmed milk",
+          "amount": 300,
+          "unit": "g",
+          "optional": false
+        },
+        {
+          "id": "coffee",
+          "name": "Cooled strong coffee",
+          "amount": 80,
+          "unit": "ml",
+          "optional": false
+        },
+        {
+          "id": "whey",
+          "name": "Vanilla Impact Whey",
+          "amount": 30,
+          "unit": "g",
+          "optional": false
+        },
+        {
+          "id": "cocoa",
+          "name": "Cocoa powder (unsweetened)",
+          "amount": 8,
+          "unit": "g",
+          "optional": false
+        },
+        {
+          "id": "syrup",
+          "name": "MyProtein Sugar-Free Golden Syrup",
+          "amount": 15,
+          "unit": "ml",
+          "optional": false
+        },
+        {
+          "id": "xanthan",
+          "name": "Xanthan gum",
+          "amount": 0.7,
+          "unit": "g",
+          "optional": false
+        }
+      ],
+      "mix_in": [
+        {
+          "id": "darkchoc",
+          "name": "Dark chocolate",
+          "amount": 10,
+          "unit": "g",
+          "optional": true
+        }
+      ],
+      "notes": "Chop the chocolate."
+    },
+    {
+      "number": 21,
+      "name": "Cinnamon roll",
+      "kcal": 330,
+      "protein_g": 34,
+      "carbs_g": null,
+      "fat_g": null,
+      "base": [
+        {
+          "id": "milk",
+          "name": "Semi-skimmed milk",
+          "amount": 380,
+          "unit": "g",
+          "optional": false
+        },
+        {
+          "id": "whey",
+          "name": "Vanilla Impact Whey",
+          "amount": 30,
+          "unit": "g",
+          "optional": false
+        },
+        {
+          "id": "syrup",
+          "name": "MyProtein Sugar-Free Golden Syrup",
+          "amount": 15,
+          "unit": "ml",
+          "optional": false
+        },
+        {
+          "id": "cinnamon",
+          "name": "Ground cinnamon",
+          "amount": 1,
+          "unit": "tsp",
+          "optional": false
+        },
+        {
+          "id": "xanthan",
+          "name": "Xanthan gum",
+          "amount": 0.7,
+          "unit": "g",
+          "optional": false
+        }
+      ],
+      "mix_in": [
+        {
+          "id": "biscoff",
+          "name": "Biscoff biscuit",
+          "amount": 1,
+          "unit": "biscuit",
+          "optional": true
+        }
+      ],
+      "notes": "Crumble the biscuit."
+    },
+    {
+      "number": 22,
+      "name": "Biscoff",
+      "kcal": 370,
+      "protein_g": 34,
+      "carbs_g": null,
+      "fat_g": null,
+      "base": [
+        {
+          "id": "milk",
+          "name": "Semi-skimmed milk",
+          "amount": 380,
+          "unit": "g",
+          "optional": false
+        },
+        {
+          "id": "whey",
+          "name": "Vanilla Impact Whey",
+          "amount": 30,
+          "unit": "g",
+          "optional": false
+        },
+        {
+          "id": "syrup",
+          "name": "MyProtein Sugar-Free Golden Syrup",
+          "amount": 15,
+          "unit": "ml",
+          "optional": false
+        },
+        {
+          "id": "cinnamon",
+          "name": "Ground cinnamon",
+          "amount": 0.5,
+          "unit": "tsp",
+          "optional": false
+        },
+        {
+          "id": "xanthan",
+          "name": "Xanthan gum",
+          "amount": 0.7,
+          "unit": "g",
+          "optional": false
+        }
+      ],
+      "mix_in": [
+        {
+          "id": "biscoff",
+          "name": "Biscoff biscuit",
+          "amount": 2,
+          "unit": "biscuit",
+          "optional": true
+        }
+      ],
+      "notes": "Crumble the biscuits."
+    },
+    {
+      "number": 23,
+      "name": "Cookies & cream",
+      "kcal": 400,
+      "protein_g": 35,
+      "carbs_g": null,
+      "fat_g": null,
+      "base": [
+        {
+          "id": "milk",
+          "name": "Semi-skimmed milk",
+          "amount": 380,
+          "unit": "g",
+          "optional": false
+        },
+        {
+          "id": "whey",
+          "name": "Vanilla Impact Whey",
+          "amount": 30,
+          "unit": "g",
+          "optional": false
+        },
+        {
+          "id": "syrup",
+          "name": "MyProtein Sugar-Free Golden Syrup",
+          "amount": 15,
+          "unit": "ml",
+          "optional": false
+        },
+        {
+          "id": "xanthan",
+          "name": "Xanthan gum",
+          "amount": 0.7,
+          "unit": "g",
+          "optional": false
+        }
+      ],
+      "mix_in": [
+        {
+          "id": "oreo",
+          "name": "Oreo",
+          "amount": 2,
+          "unit": "biscuit",
+          "optional": true
+        }
+      ],
+      "notes": "Break up the Oreos."
+    },
+    {
+      "number": 24,
+      "name": "Raspberry cheesecake",
+      "kcal": 365,
+      "protein_g": 43,
+      "carbs_g": null,
+      "fat_g": null,
+      "base": [
+        {
+          "id": "milk",
+          "name": "Semi-skimmed milk",
+          "amount": 150,
+          "unit": "g",
+          "optional": false
+        },
+        {
+          "id": "yoghurt",
+          "name": "0% Greek yoghurt or skyr",
+          "amount": 150,
+          "unit": "g",
+          "optional": false
+        },
+        {
+          "id": "whey",
+          "name": "Vanilla Impact Whey",
+          "amount": 30,
+          "unit": "g",
+          "optional": false
+        },
+        {
+          "id": "syrup",
+          "name": "MyProtein Sugar-Free Golden Syrup",
+          "amount": 15,
+          "unit": "ml",
+          "optional": false
+        },
+        {
+          "id": "xanthan",
+          "name": "Xanthan gum",
+          "amount": 0.5,
+          "unit": "g",
+          "optional": false
+        }
+      ],
+      "mix_in": [
+        {
+          "id": "raspberries",
+          "name": "Frozen raspberries",
+          "amount": 80,
+          "unit": "g",
+          "optional": false
+        },
+        {
+          "id": "digestive",
+          "name": "Digestive biscuit",
+          "amount": 1,
+          "unit": "biscuit",
+          "optional": true
+        }
+      ],
+      "notes": "Crush the biscuit."
+    },
+    {
+      "number": 25,
+      "name": "PB & jam froyo",
+      "kcal": 325,
+      "protein_g": 44,
+      "carbs_g": null,
+      "fat_g": null,
+      "base": [
+        {
+          "id": "yoghurt",
+          "name": "0% Greek yoghurt or skyr",
+          "amount": 250,
+          "unit": "g",
+          "optional": false
+        },
+        {
+          "id": "milk",
+          "name": "Semi-skimmed milk",
+          "amount": 120,
+          "unit": "g",
+          "optional": false
+        },
+        {
+          "id": "whey",
+          "name": "Vanilla Impact Whey",
+          "amount": 15,
+          "unit": "g",
+          "optional": false
+        },
+        {
+          "id": "syrup",
+          "name": "MyProtein Sugar-Free Golden Syrup",
+          "amount": 20,
+          "unit": "ml",
+          "optional": false
+        },
+        {
+          "id": "xanthan",
+          "name": "Xanthan gum",
+          "amount": 0.5,
+          "unit": "g",
+          "optional": false
+        }
+      ],
+      "mix_in": [
+        {
+          "id": "raspberries",
+          "name": "Frozen raspberries",
+          "amount": 50,
+          "unit": "g",
+          "optional": false
+        },
+        {
+          "id": "pb",
+          "name": "MyProtein All-Natural Peanut Butter",
+          "amount": 10,
+          "unit": "g",
+          "optional": false
+        }
+      ],
+      "notes": null
+    },
+    {
+      "number": 26,
+      "name": "Chocolate froyo",
+      "kcal": 300,
+      "protein_g": 43,
+      "carbs_g": null,
+      "fat_g": null,
+      "base": [
+        {
+          "id": "yoghurt",
+          "name": "0% Greek yoghurt or skyr",
+          "amount": 250,
+          "unit": "g",
+          "optional": false
+        },
+        {
+          "id": "milk",
+          "name": "Semi-skimmed milk",
+          "amount": 150,
+          "unit": "g",
+          "optional": false
+        },
+        {
+          "id": "whey",
+          "name": "Vanilla Impact Whey",
+          "amount": 15,
+          "unit": "g",
+          "optional": false
+        },
+        {
+          "id": "cocoa",
+          "name": "Cocoa powder (unsweetened)",
+          "amount": 10,
+          "unit": "g",
+          "optional": false
+        },
+        {
+          "id": "syrup",
+          "name": "MyProtein Sugar-Free Golden Syrup",
+          "amount": 25,
+          "unit": "ml",
+          "optional": false
+        },
+        {
+          "id": "xanthan",
+          "name": "Xanthan gum",
+          "amount": 0.5,
+          "unit": "g",
+          "optional": false
+        }
+      ],
+      "mix_in": [],
+      "notes": null
+    },
+    {
+      "number": 27,
+      "name": "Raspberry sorbet-style",
+      "kcal": 245,
+      "protein_g": 34,
+      "carbs_g": null,
+      "fat_g": null,
+      "base": [
+        {
+          "id": "raspberries",
+          "name": "Frozen raspberries",
+          "amount": 200,
+          "unit": "g",
+          "optional": false
+        },
+        {
+          "id": "yoghurt",
+          "name": "0% Greek yoghurt or skyr",
+          "amount": 150,
+          "unit": "g",
+          "optional": false
+        },
+        {
+          "id": "milk",
+          "name": "Semi-skimmed milk",
+          "amount": 60,
+          "unit": "g",
+          "optional": false
+        },
+        {
+          "id": "whey",
+          "name": "Vanilla Impact Whey",
+          "amount": 20,
+          "unit": "g",
+          "optional": false
+        },
+        {
+          "id": "syrup",
+          "name": "MyProtein Sugar-Free Golden Syrup",
+          "amount": 25,
+          "unit": "ml",
+          "optional": false
+        },
+        {
+          "id": "xanthan",
+          "name": "Xanthan gum",
+          "amount": 0.4,
+          "unit": "g",
+          "optional": false
+        }
+      ],
+      "mix_in": [],
+      "notes": "Blend smooth."
+    },
+    {
+      "number": 28,
+      "name": "Vanilla latte",
+      "kcal": 255,
+      "protein_g": 31,
+      "carbs_g": null,
+      "fat_g": null,
+      "base": [
+        {
+          "id": "milk",
+          "name": "Semi-skimmed milk",
+          "amount": 300,
+          "unit": "g",
+          "optional": false
+        },
+        {
+          "id": "coffee",
+          "name": "Cooled strong coffee",
+          "amount": 80,
+          "unit": "ml",
+          "optional": false
+        },
+        {
+          "id": "whey",
+          "name": "Vanilla Impact Whey",
+          "amount": 30,
+          "unit": "g",
+          "optional": false
+        },
+        {
+          "id": "syrup",
+          "name": "MyProtein Sugar-Free Golden Syrup",
+          "amount": 20,
+          "unit": "ml",
+          "optional": false
+        },
+        {
+          "id": "xanthan",
+          "name": "Xanthan gum",
+          "amount": 0.7,
+          "unit": "g",
+          "optional": false
+        }
+      ],
+      "mix_in": [],
+      "notes": "Or use 2 tsp instant coffee in the milk."
+    },
+    {
+      "number": 29,
+      "name": "Choc orange",
+      "kcal": 335,
+      "protein_g": 36,
+      "carbs_g": null,
+      "fat_g": null,
+      "base": [
+        {
+          "id": "milk",
+          "name": "Semi-skimmed milk",
+          "amount": 380,
+          "unit": "g",
+          "optional": false
+        },
+        {
+          "id": "whey",
+          "name": "Vanilla Impact Whey",
+          "amount": 30,
+          "unit": "g",
+          "optional": false
+        },
+        {
+          "id": "cocoa",
+          "name": "Cocoa powder (unsweetened)",
+          "amount": 12,
+          "unit": "g",
+          "optional": false
+        },
+        {
+          "id": "syrup",
+          "name": "MyProtein Sugar-Free Golden Syrup",
+          "amount": 20,
+          "unit": "ml",
+          "optional": false
+        },
+        {
+          "id": "orangezest",
+          "name": "Orange zest",
+          "amount": 1,
+          "unit": "orange",
+          "optional": true
+        },
+        {
+          "id": "xanthan",
+          "name": "Xanthan gum",
+          "amount": 0.7,
+          "unit": "g",
+          "optional": false
+        }
+      ],
+      "mix_in": [],
+      "notes": null
+    },
+    {
+      "number": 30,
+      "name": "Breakfast PB banana oat",
+      "kcal": 445,
+      "protein_g": 37,
+      "carbs_g": null,
+      "fat_g": null,
+      "base": [
+        {
+          "id": "milk",
+          "name": "Semi-skimmed milk",
+          "amount": 300,
+          "unit": "g",
+          "optional": false
+        },
+        {
+          "id": "banana",
+          "name": "Ripe banana",
+          "amount": 60,
+          "unit": "g",
+          "optional": false
+        },
+        {
+          "id": "whey",
+          "name": "Vanilla Impact Whey",
+          "amount": 30,
+          "unit": "g",
+          "optional": false
+        },
+        {
+          "id": "oats",
+          "name": "Oats",
+          "amount": 20,
+          "unit": "g",
+          "optional": false
+        },
+        {
+          "id": "pb",
+          "name": "MyProtein All-Natural Peanut Butter",
+          "amount": 10,
+          "unit": "g",
+          "optional": false
+        },
+        {
+          "id": "syrup",
+          "name": "MyProtein Sugar-Free Golden Syrup",
+          "amount": 10,
+          "unit": "ml",
+          "optional": false
+        },
+        {
+          "id": "xanthan",
+          "name": "Xanthan gum",
+          "amount": 0.5,
+          "unit": "g",
+          "optional": false
+        }
+      ],
+      "mix_in": [],
+      "notes": null
+    }
+  ],
+  "plans": {
+    "week_23_29_nov_2026": [
+      {
+        "day": "Mon 23",
+        "recipe": 14
+      },
+      {
+        "day": "Tue 24",
+        "recipe": 12
+      },
+      {
+        "day": "Wed 25",
+        "recipe": 9
+      },
+      {
+        "day": "Thu 26",
+        "recipe": 11
+      },
+      {
+        "day": "Fri 27",
+        "recipe": 4
+      },
+      {
+        "day": "Sat 28",
+        "recipe": 3
+      },
+      {
+        "day": "Sun 29",
+        "recipe": 13
+      }
+    ],
+    "two_week_rotation": [
+      {
+        "day": "Mon",
+        "week_a": 1,
+        "week_b": 6
+      },
+      {
+        "day": "Wed",
+        "week_a": 2,
+        "week_b": 9
+      },
+      {
+        "day": "Fri",
+        "week_a": 5,
+        "week_b": 4
+      },
+      {
+        "day": "Sun",
+        "week_a": 3,
+        "week_b": 10
+      }
+    ]
+  },
+  "shopping": {
+    "week_23_29_nov_2026": [
+      {
+        "Item": "Semi-skimmed milk",
+        "Amount": "2.2 L + a splash for re-spins",
+        "Have it?": "Buy a 4-pint and a 1-pint bottle"
+      },
+      {
+        "Item": "Vanilla Impact Whey",
+        "Amount": "195 g",
+        "Have it?": "Yes"
+      },
+      {
+        "Item": "Greek yoghurt",
+        "Amount": "450 g",
+        "Have it?": "Check; one 500 g tub covers it"
+      },
+      {
+        "Item": "Frozen mixed berries",
+        "Amount": "180 g",
+        "Have it?": "Yes"
+      },
+      {
+        "Item": "Frozen raspberries",
+        "Amount": "60 g",
+        "Have it?": "Yes"
+      },
+      {
+        "Item": "Peanut butter",
+        "Amount": "50 g",
+        "Have it?": "Yes"
+      },
+      {
+        "Item": "Cocoa powder (unsweetened)",
+        "Amount": "18 g",
+        "Have it?": "Buy if you don't have it (about £2 for 250 g)"
+      },
+      {
+        "Item": "Golden Syrup (sugar-free)",
+        "Amount": "130 ml",
+        "Have it?": "Yes"
+      },
+      {
+        "Item": "Xanthan gum",
+        "Amount": "about 4.5 g",
+        "Have it?": "Yes"
+      },
+      {
+        "Item": "Salt",
+        "Amount": "2 pinches",
+        "Have it?": "Yes"
+      }
+    ],
+    "two_week_rotation": [
+      {
+        "Item": "Semi-skimmed milk",
+        "Week A": "1.2 L",
+        "Week B": "1.1 L",
+        "Notes": "A 4-pint (2.27 L) bottle covers it plus re-spins."
+      },
+      {
+        "Item": "Vanilla whey (Impact Whey)",
+        "Week A": "120 g",
+        "Week B": "105 g",
+        "Notes": "A 900 g bag lasts about 8 weeks of pints."
+      },
+      {
+        "Item": "0% Greek yoghurt / skyr",
+        "Week A": "250 g",
+        "Week B": "350 g",
+        "Notes": "One 450–500 g tub."
+      },
+      {
+        "Item": "Frozen raspberries",
+        "Week A": "80 g",
+        "Week B": "60 g",
+        "Notes": "You have these."
+      },
+      {
+        "Item": "Frozen mixed berries",
+        "Week A": "100 g",
+        "Week B": "0 g",
+        "Notes": "You have these."
+      },
+      {
+        "Item": "Cocoa powder (unsweetened)",
+        "Week A": "12 g",
+        "Week B": "16 g",
+        "Notes": "One 250 g tub lasts months."
+      },
+      {
+        "Item": "MyProtein Golden Syrup (sugar-free)",
+        "Week A": "65 ml",
+        "Week B": "70 ml",
+        "Notes": "One flavour for everything; a 400 ml bottle lasts roughly 6 weeks."
+      },
+      {
+        "Item": "Xanthan gum",
+        "Week A": "2.4 g",
+        "Week B": "2.3 g",
+        "Notes": "You have this."
+      },
+      {
+        "Item": "MyProtein All-Natural Peanut Butter",
+        "Week A": "0 g",
+        "Week B": "27 g",
+        "Notes": "You have this; 1 kg lasts ages."
+      },
+      {
+        "Item": "Instant coffee",
+        "Week A": "0",
+        "Week B": "2 tsp",
+        "Notes": "Optional."
+      }
+    ]
+  },
+  "product_ratings": [
+    {
+      "Product": "Sugar-Free Syrup",
+      "Rating": "8.5/10",
+      "Key numbers": "About 1 kcal per 100 ml, 0 g sugar, sweetened with sucralose; already contains xanthan gum and CMC thickeners (Open Food Facts, Golden Syrup flavour). £2.99 on sale vs £5.99 list; 4.1/5 from about 2k reviews.",
+      "Verdict": "Ideal sweetener for pints: 15–25 ml adds flavour for basically zero calories. Butterscotch, Maple and Golden suit vanilla bases; Chocolate suits choc bases. Downsides: sucralose taste is noticeable above ~30 ml, and syrup alone doesn't add body, so you still need protein or yoghurt."
+    },
+    {
+      "Product": "All-Natural Peanut Butter",
+      "Rating": "9/10",
+      "Key numbers": "100% peanuts, no added sugar, salt or palm oil. Per 100 g: 628 kcal, 28 g protein, 16 g carbs (5.4 g sugars), 49 g fat, 8 g fibre (Open Food Facts). £5 for 1 kg on sale (was £10.49); 4.7/5 from about 9k reviews.",
+      "Verdict": "About as clean and cheap as peanut butter gets. The only catch is calories: 15 g (one level tbsp) = ~94 kcal, so weigh it. Smooth blends into the base; crunchy works best as a mix-in. Stir the jar well, as the oil separates."
+    }
+  ],
+  "protein_powders": [
+    {
+      "Option": "MyProtein Impact Whey, 120 servings",
+      "Price seen": "£0.92 per serving",
+      "Per scoop": "~114 kcal, up to 23 g protein",
+      "Why": "Best value per scoop on the page; cheapest overall when MyProtein runs a 40–50% code (a \"40% off almost everything\" banner was live on 17 Nov 2026)."
+    },
+    {
+      "Option": "Impact Whey, 30 servings (900 g)",
+      "Price seen": "£30.49 (was £34.99)",
+      "Per scoop": "£1.02",
+      "Why": "Try a flavour first before committing to a big bag."
+    },
+    {
+      "Option": "Bulk Pure Whey or a supermarket own-brand whey (Aldi, Lidl, Tesco)",
+      "Price seen": "not checked (Bulk's page didn't load)",
+      "Per scoop": "approx. £0.80–1.10",
+      "Why": "Fine alternatives; check label for 20 g+ protein per 30 g."
+    }
+  ],
+  "bases_per_100g": [
+    {
+      "Base": "Semi-skimmed milk",
+      "kcal": "47",
+      "Protein": "3.6 g",
+      "Sugar": "4.8 g",
+      "Texture in a pint": "Light, can go powdery; needs xanthan + re-spin",
+      "Verdict": "Your main base. Cheap and fine."
+    },
+    {
+      "Base": "0% Greek yoghurt / skyr (Lidl, Aldi, Arla)",
+      "kcal": "54–63",
+      "Protein": "10–11 g",
+      "Sugar": "3–4 g",
+      "Texture in a pint": "Thick, tangy, very creamy",
+      "Verdict": "Best protein booster; swap in 100–150 g."
+    },
+    {
+      "Base": "Skimmed milk",
+      "kcal": "35",
+      "Protein": "3.5 g",
+      "Sugar": "4.8 g",
+      "Texture in a pint": "Icier than semi",
+      "Verdict": "Only if cutting hard."
+    },
+    {
+      "Base": "Whole milk",
+      "kcal": "64",
+      "Protein": "3.4 g",
+      "Sugar": "4.7 g",
+      "Texture in a pint": "Creamiest",
+      "Verdict": "Treat pints."
+    },
+    {
+      "Base": "Filtered milk (Arla Protein, Cravendale)",
+      "kcal": "~40–45",
+      "Protein": "~4.5–6 g",
+      "Sugar": "low/lactose-free",
+      "Texture in a pint": "Close to Fairlife",
+      "Verdict": "Best UK Fairlife swap if you see it."
+    },
+    {
+      "Base": "Unsweetened almond milk",
+      "kcal": "13–24",
+      "Protein": "0.4–1 g",
+      "Sugar": "0 g",
+      "Texture in a pint": "Icy, thin",
+      "Verdict": "Low cal but needs more protein + xanthan."
+    }
+  ],
+  "sweeteners": [
+    {
+      "Sweetener": "MyProtein Sugar-Free Syrup",
+      "kcal": "~0",
+      "Taste / texture": "Good flavour; sucralose aftertaste over ~30 ml",
+      "Verdict": "Use 15–25 ml per pint."
+    },
+    {
+      "Sweetener": "Flavoured whey itself",
+      "kcal": "in macros",
+      "Taste / texture": "Already sweet",
+      "Verdict": "Often enough on its own with fruit."
+    },
+    {
+      "Sweetener": "Allulose",
+      "kcal": "~0.2/g",
+      "Taste / texture": "Softens the pint, closest to sugar",
+      "Verdict": "Worth trying (online UK); 15–20 g per pint makes it scoopable."
+    },
+    {
+      "Sweetener": "Erythritol",
+      "kcal": "0",
+      "Taste / texture": "Makes pints rock hard and can taste cooling",
+      "Verdict": "Avoid in the base."
+    },
+    {
+      "Sweetener": "Honey / sugar",
+      "kcal": "3–4 per g",
+      "Taste / texture": "Best texture",
+      "Verdict": "Fine in small amounts (10 g = ~30 kcal)."
+    }
+  ],
+  "add_ins": [
+    {
+      "Add-in": "Xanthan gum",
+      "Amount": "0.5–1 g",
+      "Approx. kcal": "0",
+      "Note": "Body and smoothness."
+    },
+    {
+      "Add-in": "Cocoa powder",
+      "Amount": "8–12 g",
+      "Approx. kcal": "30–40",
+      "Note": "Big flavour for low calories."
+    },
+    {
+      "Add-in": "Frozen berries / raspberries",
+      "Amount": "60–100 g",
+      "Approx. kcal": "20–35",
+      "Note": "Blend in or add as mix-in."
+    },
+    {
+      "Add-in": "Peanut butter",
+      "Amount": "10–15 g",
+      "Approx. kcal": "60–90",
+      "Note": "Swirl, don't blend."
+    },
+    {
+      "Add-in": "Banana",
+      "Amount": "80 g",
+      "Approx. kcal": "70",
+      "Note": "Natural sweetness and creaminess."
+    }
+  ],
+  "troubleshooting": [
+    {
+      "Problem": "Powdery / dusty after spin",
+      "Likely cause": "Low fat and sugar, normal for protein pints",
+      "Fix": "Add 15–30 ml milk, re-spin."
+    },
+    {
+      "Problem": "Icy, crunchy",
+      "Likely cause": "Too little protein/xanthan, or too much water from fruit",
+      "Fix": "Weigh xanthan (0.7 g), use yoghurt, blend fruit in fully."
+    },
+    {
+      "Problem": "Gummy, slimy, stretchy",
+      "Likely cause": "Too much xanthan (over 1 g) or clumped xanthan",
+      "Fix": "Cut to 0.5 g; sprinkle on powder and blend."
+    },
+    {
+      "Problem": "Rock hard, won't spin",
+      "Likely cause": "Overfilled or uneven top",
+      "Fix": "Stay under MAX FILL; freeze level; let sit 5 min out of freezer."
+    },
+    {
+      "Problem": "Soupy",
+      "Likely cause": "Too many re-spins or too much liquid added",
+      "Fix": "Refreeze 2–3 h, spin once."
+    },
+    {
+      "Problem": "Bland",
+      "Likely cause": "Cold dulls sweetness",
+      "Fix": "Add 5 ml more syrup and a pinch of salt next time."
+    },
+    {
+      "Problem": "Hump in the middle",
+      "Likely cause": "Expanded while freezing",
+      "Fix": "Scrape flat or run a spin; still fine to eat."
+    }
+  ]
+}

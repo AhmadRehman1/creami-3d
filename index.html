@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="Watch, build and cook along with Ninja Creami pints in 3D.">
+<meta name="theme-color" content="#f3bd4f">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Creami"><meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="format-detection" content="telephone=no">
+<title>Creami 3D</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><path d='M10 17h12l-6 13z' fill='%23c98f4c'/><circle cx='16' cy='11' r='9' fill='%23f07a92'/></svg>">
+<link rel="stylesheet" href="style.css">
+<script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
+</head>
+<body>
+<canvas id="view" aria-label="3D scene of an NC300 making the selected pint"></canvas>
+<div id="labels"></div>
+<nav id="nav" aria-label="Sections">
+  <button data-act="view" data-k="pints">Pints</button><button data-act="view" data-k="build">Build</button><button data-act="view" data-k="kitchen"><span class="my">My </span>kitchen</button><button data-act="view" data-k="learn">Learn</button><button data-act="view" data-k="freezer">Freezer</button><button data-act="view" data-k="week">Week</button>
+</nav>
+<section id="menu" aria-label="Choices"></section>
+<section id="recipe" aria-label="Details"></section>
+<footer id="transport">
+  <p id="say" aria-live="polite"></p>
+  <div class="bar">
+    <button id="play" class="main" data-act="play">Pause</button>
+    <div class="track"><div id="stages"></div><input id="scrub" type="range" min="0" max="1000" value="0" aria-label="Position in the recipe"></div>
+    <button data-act="speed" id="speed" aria-label="Playback speed">1×</button>
+    <button data-act="sound" id="sound" aria-pressed="false">Sound off</button>
+    <button data-act="follow" id="follow" hidden>Follow camera</button>
+  </div>
+</footer>
+<section id="cook" aria-label="Cook along" hidden></section>
+<p id="toast" role="status"></p>
+<p id="error" hidden></p>
+<p id="install" hidden><span>Want this as an app? Tap Share <svg viewBox="0 0 20 24" width="15" height="18" aria-hidden="true"><path d="M10 15V2M6 6l4-4 4 4M5 9H2v13h16V9h-3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>, then <b>Add to Home Screen</b>.</span><button class="b" data-act="noinstall">Got it</button></p>
+<script>if (!(window.HTMLScriptElement && HTMLScriptElement.supports && HTMLScriptElement.supports('importmap'))) { var e = document.getElementById('error'); e.hidden = false; e.textContent = 'This needs a newer browser. On an iPhone or iPad, update to iOS 16.4 or later.'; }</script>
+<script type="module" src="src/main.js"></script>
+</body></html>
