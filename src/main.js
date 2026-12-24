@@ -25,7 +25,13 @@ renderer.setPixelRatio(Math.min(devicePixelRatio, 2)); renderer.shadowMap.enable
 const env = makeEnv(renderer), camera = new THREE.PerspectiveCamera(30, 1, 1, 900);
 const controls = new OrbitControls(camera, canvas); controls.enableDamping = true; controls.minDistance = 14; controls.maxDistance = 320; controls.maxPolarAngle = Math.PI / 2 - 0.03;
 let follow = true, dirty = 3; const wake = (n = 3) => (dirty = Math.max(dirty, n));
-controls.addEventListener('start', () => { follow = false; $('follow').hidden = !filmy(); }); controls.addEventListener('change', () => wake());
+const turned = () => { follow = false; $('follow').hidden = !filmy(); };
+controls.addEventListener('start', () => swipe || turned()); controls.addEventListener('change', () => wake());
+// On a phone the picture scrolls with the page, so swiping up or down on it must scroll and only a sideways swipe (or two fingers) turns the scene.
+canvas.style.touchAction = ''; let swipe = null; // OrbitControls sets this to none; style.css decides instead
+canvas.addEventListener('pointerdown', (e) => { swipe = e.pointerType === 'touch' && stacked.matches ? { x: e.clientX, y: e.clientY, n: (swipe?.n || 0) + 1 } : null; if (swipe?.n > 1) turned(); }, true);
+canvas.addEventListener('pointermove', (e) => { if (!swipe || !follow) return; const x = Math.abs(e.clientX - swipe.x), y = Math.abs(e.clientY - swipe.y); if (x > 8 && x > y) turned(); });
+for (const k of ['pointerup', 'pointercancel']) canvas.addEventListener(k, () => (swipe = null));
 
 const A = new Stage(env); let B = null; const made = {}, lazy = (k, C) => (made[k] ||= new C(env));
 const stacked = matchMedia('(max-width: 900px), (max-height: 520px), (max-width: 1099px) and (orientation: portrait)'), touch = matchMedia('(pointer: coarse)').matches; // the same test is in style.css
@@ -75,6 +81,8 @@ function tumbling(dt) { bitT += dt; for (let i = 0; i < 16; i++) { const t = bit
 const dot = (r) => { const c = r.mix_in.map((i) => (info(i).cols || [])[2] || info(i).col); return `<span class="dot" style="background:${linCss(mixColour(r.base))}">${c.length ? [0, 1, 2].map((n) => `<i style="background:${c[n % c.length]}"></i>`).join('') : ''}</span>`; };
 const btn = (act, text, k = '', cls = '') => `<button class="b ${cls}" data-act="${act}" data-k="${esc(k)}">${text}</button>`;
 const options = (sel, blank) => (blank ? `<option value="">${blank}</option>` : '') + all().map((r) => `<option value="${r.number}" ${String(r.number) === String(sel) ? 'selected' : ''}>${esc(r.name)}</option>`).join('');
+const toTop = () => stacked.matches && scrollTo(0, 0), picSeen = () => { const b = canvas.getBoundingClientRect(); return b.bottom - 52 > b.height / 2; };
+const showPic = () => { if (stacked.matches && !cooking() && !picSeen()) scrollTo({ top: 0, behavior: still ? 'auto' : 'smooth' }); }; // after a tap that changes the picture
 let toastT; function toast(s) { $('toast').textContent = s; $('toast').classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => $('toast').classList.remove('on'), 3200); }
 const day0 = (d = new Date()) => { d = new Date(d); d.setHours(0, 0, 0, 0); return +d; };
 const when = (ms) => new Date(ms).toLocaleString('en-GB', { weekday: 'short', hour: '2-digit', minute: '2-digit' });
@@ -135,7 +143,7 @@ function buildRight() {
   <h3>Base</h3><ul class="ing edit">${draft.base.map((i, n) => row(i, 'base', n)).join('') || '<li class="fine">Empty. Start with a milk or yoghurt.</li>'}</ul>${draft.mix_in.length ? `<h3>Mix-in</h3><ul class="ing edit">${draft.mix_in.map((i, n) => row(i, 'mix_in', n)).join('')}</ul>` : ''}`;
 }
 function redraft(id) { A.load(asRecipe(draft, 'draft')); if (id) tumble(id); buildRight(); wake(4); }
-function addTo(id) { const w = CAT[id][6] === 'Treats' ? 'mix_in' : 'base', old = draft[w].find((i) => i.id === id); if (old) old.amount = +(old.amount + CAT[id][5]).toFixed(2); else draft[w].push(make(id)); redraft(id); }
+function addTo(id) { const w = CAT[id][6] === 'Treats' ? 'mix_in' : 'base', old = draft[w].find((i) => i.id === id); if (old) old.amount = +(old.amount + CAT[id][5]).toFixed(2); else draft[w].push(make(id)); redraft(id); if (stacked.matches && !picSeen()) toast(`${short(CAT[id][0])}: ${amountText(draft[w].find((i) => i.id === id))}`); }
 const slot = (k) => { const [w, n] = k.split(':'); return [draft[w], +n, w]; };
 
 // ---------- My kitchen
@@ -266,12 +274,12 @@ function go(v) {
   if (view === 'build' && v !== 'build') A.load(recipe); if (v !== 'pints') { setPair(null); setNoise(0, 0); }
   view = v; follow = true; $('follow').hidden = true; bits.visible = false; $('labels').replaceChildren(); lab = null; document.querySelectorAll('#nav button').forEach((b) => b.setAttribute('aria-current', b.dataset.k === v));
   ({ pints: () => { setPair(null); pintsLeft(); pintsRight(); }, build: () => { buildLeft(); redraft(); }, kitchen: () => { kitchenLeft(); kitchenRight(); }, learn: () => openLearn(learn), freezer: () => { freezerLeft(); freezerRight(); }, week: () => { weekLeft(); weekRight(); } })[v]();
-  document.body.classList.toggle('film', filmy()); document.body.dataset.view = v; $('menu').scrollTop = $('recipe').scrollTop = 0; stagesBar(); resize();
+  document.body.classList.toggle('film', filmy()); document.body.dataset.view = v; $('menu').scrollTop = $('recipe').scrollTop = 0; toTop(); stagesBar(); resize();
 }
 const openPint = (r, play) => { recipe = r; go('pints'); choose(r, play); pintsLeft(); pintsRight(); };
 const ACT = {
   view: (k) => go(k), pick: (k) => { choose(find(k)); if (pair) setPair(null); document.querySelectorAll('.list [aria-current]').forEach((b) => b.setAttribute('aria-current', b.dataset.k == k)); pintsRight(); $('recipe').scrollTop = 0; }, open: (k) => openPint(find(k)),
-  random: () => { const l = listed().filter((r) => r !== recipe); if (!l.length) return; const r = l[Math.floor(Math.random() * l.length)]; ACT.pick(r.number); document.querySelector('.list [aria-current=true]')?.scrollIntoView({ block: 'nearest' }); },
+  random: () => { const l = listed().filter((r) => r !== recipe); if (!l.length) return; const r = l[Math.floor(Math.random() * l.length)]; ACT.pick(r.number); if (!stacked.matches) document.querySelector('.list [aria-current=true]')?.scrollIntoView({ block: 'nearest' }); },
   compare: () => { const l = all().filter((r) => r !== recipe), o = l[Math.floor(Math.random() * l.length)]; setPair({ r: o, label: o.name }); follow = true; pintsRight(); }, unpair: () => { setPair(null); pintsRight(); },
   freeze: () => { store.freezer.push({ id: uid(), recipe: recipe.number, at: Date.now() }); keep(); toast(`In the freezer. Ready ${when(Date.now() + READY)}`); },
   edit: () => { draft = structuredClone({ name: recipe.name, base: recipe.base, mix_in: recipe.mix_in }); editing = recipe.number; paste = false; go('build'); },
@@ -281,7 +289,7 @@ const ACT = {
   more: (k) => { const [l, n] = slot(k), i = l[n]; i.amount = +(i.amount + (CAT[i.id]?.[5] || 5)).toFixed(2); redraft(i.id); refocus('more', k); }, less: (k) => { const [l, n] = slot(k), i = l[n], st = CAT[i.id]?.[5] || 5; i.amount = Math.max(st, +(i.amount - st).toFixed(2)); redraft(); refocus('less', k); },
   drop: (k) => { const [l, n] = slot(k); l.splice(n, 1); redraft(); }, swap: (k) => { const [l, n, w] = slot(k), [i] = l.splice(n, 1); draft[w === 'base' ? 'mix_in' : 'base'].push(i); redraft(); },
   animate: () => { if (!draft.base.length) return toast('Add something to the base first'); const r = asRecipe(structuredClone(draft), editing || 'c' + uid()), at = store.custom.findIndex((x) => x.number === r.number); if (at >= 0) store.custom[at] = r; else store.custom.push(r); editing = r.number; keep(); openPint(r, true); toast(`Saved ${r.name} to your pints`); },
-  learn: openLearn, wrong: (k) => { wrong = k; setPair({ fault: k, label: WRONG.find((x) => x[0] === k)[1] }); lab = null; learnRight(); }, part: (k) => { lazy('machine', Parts).sel = k; learnRight(); wake(); }, explode: () => { const m = lazy('machine', Parts); m.goal = m.goal ? 0 : 1; learnRight(); wake(); }, restack: () => { lazy('macros', Macros).t = 0; wake(); },
+  learn: (k) => { openLearn(k); toTop(); }, wrong: (k) => { wrong = k; setPair({ fault: k, label: WRONG.find((x) => x[0] === k)[1] }); lab = null; learnRight(); }, part: (k) => { lazy('machine', Parts).sel = k; learnRight(); wake(); }, explode: () => { const m = lazy('machine', Parts); m.goal = m.goal ? 0 : 1; learnRight(); wake(); }, restack: () => { lazy('macros', Macros).t = 0; wake(); },
   addfrozen: () => { const at = +new Date($('fa').value); if (!at) return toast('Pick when it went in'); store.freezer.push({ id: uid(), recipe: find($('fr').value).number, at }); keep(); freezerLeft(); }, bin: (k) => { store.freezer = store.freezer.filter((f) => f.id !== k); keep(); freezerLeft(); },
   spinit: (k) => { const f = store.freezer.find((x) => x.id === k); openPint(find(f.recipe)); startCook('load', k); }, ate: (k) => { const f = store.freezer.find((x) => x.id === k); logPint(f.recipe, k); store.freezer = store.freezer.filter((x) => x.id !== k); keep(); freezerLeft(); freezerRight(); toast('Logged. Give it a rating'); },
   logit: () => { logPint($('er').value); freezerRight(); }, unlog: (k) => { store.log = store.log.filter((l) => l.id !== k); keep(); freezerRight(); }, rate: (k) => { const [id, n] = k.split(':'), l = store.log.find((x) => x.id === id); l.stars = l.stars === +n ? 0 : +n; l.rated = Date.now(); keep(); freezerRight(); refocus('rate', k); },
@@ -299,8 +307,9 @@ const CHANGE = {
   filter: (v) => { fil = v; pintsLeft(); }, sort: (v) => { sort = v; pintsLeft(); }, left: (v) => { choose(find(v), false); if (view === 'learn') { T = A.film.doneT + 0.9; learnRight(); } else pintsRight(); lab = null; }, right: (v) => { setPair({ r: find(v), label: find(v).name }); pintsRight(); }, macro: (v) => { choose(find(v), false); lazy('macros', Macros).set(recipe, backdrop(recipe)); learnRight(); },
   name: (v) => (draft.name = v), amt: (v, e) => { const [l, n] = slot(e.dataset.k), x = parseFloat(v.replace(',', '.')); if (x > 0) l[n].amount = Math.min(x, 2000); redraft(); }, have: (_, e) => { const k = e.dataset.k; store.pantry = e.checked ? [...store.pantry, k] : store.pantry.filter((x) => x !== k); keep(); kitchenRight(); }, day: (v, e) => { store.week[+e.dataset.k] = v ? find(v).number : ''; keep(); weekRight(); },
 };
-document.addEventListener('click', (e) => { const b = e.target.closest('[data-act]'); if (b) { ACT[b.dataset.act](b.dataset.k, b); wake(); } });
-document.addEventListener('change', (e) => { const c = e.target.dataset.change; if (c) { CHANGE[c](e.target.value, e.target); wake(); } });
+const SHOWS = new Set(['pick', 'random', 'compare', 'unpair', 'wrong', 'part', 'explode', 'restack', 'left', 'right', 'macro']); // these change the picture, so bring it back into view
+document.addEventListener('click', (e) => { const b = e.target.closest('[data-act]'); if (b) { ACT[b.dataset.act](b.dataset.k, b); if (SHOWS.has(b.dataset.act)) showPic(); wake(); } });
+document.addEventListener('change', (e) => { const c = e.target.dataset.change; if (c) { CHANGE[c](e.target.value, e.target); if (SHOWS.has(c)) showPic(); wake(); } });
 document.addEventListener('input', (e) => { if (e.target.dataset.input === 'hours') { crystalH = +e.target.value; $('hrs').textContent = `${crystalH} hours in the freezer`; lazy('crystals', Crystals).set(crystalH); wake(); } });
 $('scrub').oninput = (e) => { playing = false; T = (e.target.value / 1000) * A.film.dur; wake(); };
 addEventListener('keydown', (e) => { if (/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)) return; if (cook) { if (e.key === 'ArrowRight') cook.n < cook.s.length - 1 && cookGo(1); if (e.key === 'ArrowLeft') cookGo(-1); if (e.key === 'Escape') stopCook(); return; } if (e.code === 'Space' && e.target.tagName !== 'BUTTON' && filmy()) { e.preventDefault(); ACT.play(); } });
