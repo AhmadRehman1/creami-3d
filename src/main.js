@@ -83,7 +83,7 @@ const short = (n) => n.replace('MyProtein ', '').replace(' (unsweetened)', '');
 
 // ---------- Pints
 const hasId = (r, ids) => [...r.base, ...r.mix_in].some((i) => ids.includes(i.id));
-const FILTER = { all: ['all pints', () => 1], can: ['what I can make', (r) => !need(r).length], cocoa: ['chocolate', (r) => hasId(r, ['cocoa', 'darkchoc'])], fruit: ['fruit', (r) => hasId(r, ['raspberries', 'berries', 'strawberries', 'blueberries', 'mango', 'banana', 'lemonjuice', 'orangezest'])], pb: ['peanut butter', (r) => hasId(r, ['pb'])], mix: ['with mix-ins', (r) => r.mix_in.length], noopt: ['no optional extras', (r) => ![...r.base, ...r.mix_in].some((i) => i.optional)], mine: ['my own pints', (r) => r.custom], rated: ['ones I rated 4 or 5', (r) => store.log.some((l) => l.recipe == r.number && l.stars >= 4)] };
+const FILTER = { all: ['all pints', () => 1], fresh: ['the new ones', (r) => r.added], can: ['what I can make', (r) => !need(r).length], cocoa: ['chocolate', (r) => hasId(r, ['cocoa', 'darkchoc'])], fruit: ['fruit', (r) => hasId(r, ['raspberries', 'berries', 'strawberries', 'blueberries', 'mango', 'banana', 'lemonjuice', 'orangezest'])], pb: ['peanut butter', (r) => hasId(r, ['pb'])], mix: ['with mix-ins', (r) => r.mix_in.length], noopt: ['no optional extras', (r) => ![...r.base, ...r.mix_in].some((i) => i.optional)], mine: ['my own pints', (r) => r.custom], rated: ['ones I rated 4 or 5', (r) => store.log.some((l) => l.recipe == r.number && l.stars >= 4)] };
 let fil = 'all', sort = 'number';
 const listed = () => all().filter(FILTER[fil][1]).sort((a, b) => (sort === 'number' ? 0 : sort === 'kcal' ? a.kcal - b.kcal : b[sort] - a[sort]));
 function pintsLeft() {
@@ -109,7 +109,7 @@ function pintsRight() {
     <div class="macros two"><div><b>${r.kcal}</b><span>kcal</span></div><div><b>${o.kcal}</b><span>kcal</span></div><div><b>${r.protein_g} g</b><span>protein</span></div><div><b>${o.protein_g} g</b><span>protein</span></div></div>
     <table class="cmp"><tbody>${ids.map((id) => `<tr><th colspan="2">${esc(short(nm(id)))}</th></tr><tr><td>${amt(r, id)}</td><td>${amt(o, id)}</td></tr>`).join('')}</tbody></table>${btn('unpair', 'Back to one pint')}`; return; }
   const eaten = store.log.filter((l) => l.recipe == r.number && l.stars), avg = eaten.length ? eaten.reduce((s, l) => s + l.stars, 0) / eaten.length : 0;
-  $('recipe').innerHTML = `<h1>${esc(r.name)}</h1>${macros(r)}<p class="fine">Whole pint, approximate.${r.custom ? (r.unknown?.length ? ` No nutrition data for ${esc(r.unknown.join(', '))}, so the real total is higher.` : ' Worked out from the ingredients.') : r.carbs_g != null ? '' : ' Your guide has no carbs or fat for this one.'}${avg ? ` You rate it ${avg.toFixed(1)} out of 5.` : ''}</p>
+  $('recipe').innerHTML = `<h1>${esc(r.name)}</h1>${macros(r)}<p class="fine">Whole pint, approximate.${r.custom ? (r.unknown?.length ? ` No nutrition data for ${esc(r.unknown.join(', '))}, so the real total is higher.` : ' Worked out from the ingredients.') : r.carbs_g != null ? '' : r.added ? ' Worked out from the ingredients.' : ' Your guide has no carbs or fat for this one.'}${avg ? ` You rate it ${avg.toFixed(1)} out of 5.` : ''}</p>
   <div class="acts">${btn('cook', 'Cook along', '', 'main')}${btn('compare', 'Compare')}${btn('freeze', 'Put in freezer')}${r.custom ? btn('edit', 'Edit') + btn('forget', 'Delete') : ''}</div>
   <h3>Base</h3>${rows(r.base, 'base')}${r.mix_in.length ? `<h3>Mix-in</h3>${rows(r.mix_in, 'mix')}` : ''}${tips(r)}`;
   bindRows();

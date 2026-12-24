@@ -1,6 +1,6 @@
 # Creami 3D
 
-A 3D NC300 that makes any of the 30 pints in `creami-data.json`, or any recipe you paste in or build.
+A 3D NC300 that makes any of the 46 pints in `creami-data.json`, or any recipe you paste in or build.
 
 **Open it:** https://ahmadrehman1.github.io/creami-3d/
 
