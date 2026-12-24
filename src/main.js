@@ -6,6 +6,7 @@ import { Stage, makeEnv } from './stage.js';
 import { Board, Crystals, Macros, Parts, PARTS, MACRO } from './explore.js';
 import { parseRecipe, asRecipe } from './parse.js';
 import { store, save, uid } from './store.js';
+import { sync, syncNow, connect, disconnect, onSync, KEY_LINK, REPO_LINK } from './sync.js';
 
 const $ = (id) => document.getElementById(id), { clamp } = THREE.MathUtils;
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -183,9 +184,30 @@ function freezerRight() {
   const L = [...store.log].sort((a, b) => b.at - a.at), days = Array.from({ length: 7 }, (_, i) => { const d = new Date(day0()); d.setDate(d.getDate() - i); const e = new Date(d); e.setDate(e.getDate() + 1); return { d, l: L.filter((x) => x.at >= +d && x.at < +e) }; }), sum = days.reduce((s, x) => s + x.l.reduce((a, b) => a + b.protein, 0), 0);
   $('recipe').innerHTML = `<h1 class="mid">${sum} g protein</h1><p class="fine">From pints in the last 7 days.</p><ul class="ing">${days.map(({ d, l }, i) => `<li><span>${i ? d.toLocaleDateString('en-GB', { weekday: 'long' }) : 'Today'}</span><b class="dots">${l.map((x) => (find(x.recipe) ? dot(find(x.recipe)) : '')).join('')}${l.reduce((a, b) => a + b.protein, 0)} g</b></li>`).join('')}</ul>
   <h3>Ate one?</h3><div class="form"><label>Pint<select id="er">${options(recipe.number)}</select></label>${btn('logit', 'Log it')}</div>
-  ${L.length ? `<h3>Your ratings</h3>${L.slice(0, 40).map((l) => `<div class="card"><div><b>${esc(l.name)}</b><p>${new Date(l.at).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' })}, ${l.protein} g protein</p>${stars(l)}${btn('unlog', 'Remove', l.id)}</div></div>`).join('')}` : '<p class="fine">Pints you eat show up here to rate.</p>'}<p class="fine">Saved in this browser only.</p>`;
+  ${L.length ? `<h3>Your ratings</h3>${L.slice(0, 40).map((l) => `<div class="card"><div><b>${esc(l.name)}</b><p>${new Date(l.at).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' })}, ${l.protein} g protein</p>${stars(l)}${btn('unlog', 'Remove', l.id)}</div></div>`).join('')}` : '<p class="fine">Pints you eat show up here to rate.</p>'}<div id="sync">${syncBox()}</div>`;
 }
-function logPint(n) { const r = find(n); if (!r) return; const l = { id: uid(), recipe: r.number, name: r.name, at: Date.now(), protein: r.protein_g, kcal: r.kcal, stars: 0 }; store.log.push(l); keep(); return l; }
+// ---------- syncing between devices
+let setup = false, wrongKey = '';
+const syncedWhen = () => { const m = Math.floor((Date.now() - sync.at) / 6e4); return !sync.at ? 'Connecting' : m < 1 ? 'Synced just now' : m < 60 ? `Synced ${m} min ago` : `Synced ${when(sync.at)}`; };
+const syncSays = () => (sync.state === 'error' || sync.state === 'offline' ? sync.say : sync.state === 'busy' && !sync.at ? 'Connecting' : syncedWhen());
+function syncBox() {
+  if (sync.on) return `<h3>Sync</h3><p id="syncsay" role="status">${esc(syncSays())}</p><div class="acts">${btn('syncnow', 'Sync now')}${btn('copykey', 'Copy key')}${btn('syncoff', 'Turn off')}</div><p class="fine">Your freezer, ratings and own pints match on every device with this key. To add one, tap Copy key here, then paste it into Set up sync there.</p>`;
+  if (!setup) return `<h3>Sync</h3><p>Keep your freezer, ratings and own pints the same on your iPhone and iPad.</p><div class="acts">${btn('syncsetup', 'Set up sync')}</div><p class="fine">For now they’re saved on this device only.</p>`;
+  return `<h3>Set up sync</h3><ol class="steps"><li>Already set up on another device? Tap Copy key there and skip to step 3.</li><li>Make a key on GitHub. Under Repository access, choose Only select repositories, then creami-sync. Generate it and copy it. <a class="b" href="${esc(KEY_LINK)}" target="_blank" rel="noopener">Make a key</a></li><li><form id="keyform"><label for="skey">Paste the key here</label><input id="skey" name="password" type="password" autocomplete="current-password" autocapitalize="off" spellcheck="false" placeholder="github_pat_…"><button class="b main">Connect</button></form></li></ol>${wrongKey ? `<div class="notes warn" role="alert"><p>${esc(wrongKey)}</p></div>` : ''}<p class="fine">The key can only open creami-sync, your private store. No creami-sync yet? <a href="${esc(REPO_LINK)}" target="_blank" rel="noopener">Create it</a>.</p>${btn('synccancel', 'Cancel')}`;
+}
+const showSync = () => { const b = $('sync'); if (b) b.innerHTML = syncBox(); };
+const typing = () => /^(SELECT|INPUT|TEXTAREA)$/.test(document.activeElement?.tagName) && document.activeElement.type !== 'range' && document.activeElement.type !== 'checkbox';
+let stale = false;
+function redraw() { // another device changed something: refresh what's on screen without losing your place
+  if (typing() || cook || pair) return (stale = true); stale = false; if (recipe.custom) recipe = find(recipe.number) || recipe;
+  const spots = ['#menu .scroll', '#menu .list', '#recipe'].map((q) => [q, document.querySelector(q)?.scrollTop || 0]), page = scrollY;
+  ({ freezer: () => { freezerLeft(); freezerRight(); }, pints: () => { pintsLeft(); pintsRight(); }, kitchen: kitchenRight, week: () => { weekLeft(); weekRight(); } })[view]?.();
+  for (const [q, y] of spots) { const e = document.querySelector(q); if (e) e.scrollTop = y; } scrollTo(0, page);
+}
+onSync((changed) => { if (changed || stale) redraw(); const e = $('syncsay'); if (e) e.textContent = syncSays(); });
+document.addEventListener('focusout', () => setTimeout(() => stale && redraw(), 60));
+document.addEventListener('submit', async (e) => { if (e.target.id !== 'keyform') return; e.preventDefault(); const f = e.target, b = f.querySelector('button'); b.disabled = true; b.textContent = 'Connecting'; const bad = await connect($('skey').value); wrongKey = bad; if (bad) { showSync(); return; } setup = false; document.activeElement?.blur?.(); freezerLeft(); freezerRight(); toast('Connected. This device now syncs'); });
+function logPint(n, from) { const r = find(n); if (!r) return; const l = { id: from ? 'e' + from : uid(), recipe: r.number, name: r.name, at: Date.now(), protein: r.protein_g, kcal: r.kcal, stars: 0 }; if (store.log.some((x) => x.id === l.id)) return; store.log.push(l); keep(); return l; }
 
 // ---------- Week
 const DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
@@ -261,14 +283,16 @@ const ACT = {
   animate: () => { if (!draft.base.length) return toast('Add something to the base first'); const r = asRecipe(structuredClone(draft), editing || 'c' + uid()), at = store.custom.findIndex((x) => x.number === r.number); if (at >= 0) store.custom[at] = r; else store.custom.push(r); editing = r.number; keep(); openPint(r, true); toast(`Saved ${r.name} to your pints`); },
   learn: openLearn, wrong: (k) => { wrong = k; setPair({ fault: k, label: WRONG.find((x) => x[0] === k)[1] }); lab = null; learnRight(); }, part: (k) => { lazy('machine', Parts).sel = k; learnRight(); wake(); }, explode: () => { const m = lazy('machine', Parts); m.goal = m.goal ? 0 : 1; learnRight(); wake(); }, restack: () => { lazy('macros', Macros).t = 0; wake(); },
   addfrozen: () => { const at = +new Date($('fa').value); if (!at) return toast('Pick when it went in'); store.freezer.push({ id: uid(), recipe: find($('fr').value).number, at }); keep(); freezerLeft(); }, bin: (k) => { store.freezer = store.freezer.filter((f) => f.id !== k); keep(); freezerLeft(); },
-  spinit: (k) => { const f = store.freezer.find((x) => x.id === k); openPint(find(f.recipe)); startCook('load', k); }, ate: (k) => { const f = store.freezer.find((x) => x.id === k); logPint(f.recipe); store.freezer = store.freezer.filter((x) => x !== f); keep(); freezerLeft(); freezerRight(); toast('Logged. Give it a rating'); },
-  logit: () => { logPint($('er').value); freezerRight(); }, unlog: (k) => { store.log = store.log.filter((l) => l.id !== k); keep(); freezerRight(); }, rate: (k) => { const [id, n] = k.split(':'), l = store.log.find((x) => x.id === id); l.stars = l.stars === +n ? 0 : +n; keep(); freezerRight(); refocus('rate', k); },
+  spinit: (k) => { const f = store.freezer.find((x) => x.id === k); openPint(find(f.recipe)); startCook('load', k); }, ate: (k) => { const f = store.freezer.find((x) => x.id === k); logPint(f.recipe, k); store.freezer = store.freezer.filter((x) => x.id !== k); keep(); freezerLeft(); freezerRight(); toast('Logged. Give it a rating'); },
+  logit: () => { logPint($('er').value); freezerRight(); }, unlog: (k) => { store.log = store.log.filter((l) => l.id !== k); keep(); freezerRight(); }, rate: (k) => { const [id, n] = k.split(':'), l = store.log.find((x) => x.id === id); l.stars = l.stars === +n ? 0 : +n; l.rated = Date.now(); keep(); freezerRight(); refocus('rate', k); },
   guideweek: () => { store.week = guideWeek(); keep(); weekLeft(); weekRight(); }, shuffle: () => { const l = all().map((r) => [Math.random(), r.number]).sort((a, b) => a[0] - b[0]); store.week = DAYS.map((_, i) => l[i][1]); keep(); weekLeft(); weekRight(); },
   copylist: () => { navigator.clipboard.writeText(shopping().map((i) => `${short(i.name)}: ${amountText(i)}${store.pantry.includes(i.id) ? ' (have)' : ''}`).join('\n')).then(() => toast('Copied'), () => toast('Your browser blocked copying')); },
   cook: () => startCook(), voice: () => { voice = !voice; if (!voice) window.speechSynthesis?.cancel(); cookShow(voice); }, endcook: stopCook, ckprev: () => cookGo(-1), cknext: () => cookGo(1), timer: (k, b) => startTimer(+k, b),
-  ckfreeze: () => { ACT.freeze(); stopCook(); go('freezer'); }, ckdone: () => { const fid = cook.fid; stopCook(); logPint(recipe.number); if (fid) { store.freezer = store.freezer.filter((f) => f.id !== fid); keep(); } go('freezer'); toast('Logged. Give it a rating'); },
+  ckfreeze: () => { ACT.freeze(); stopCook(); go('freezer'); }, ckdone: () => { const fid = cook.fid; stopCook(); logPint(recipe.number, fid); if (fid) { store.freezer = store.freezer.filter((f) => f.id !== fid); keep(); } go('freezer'); toast('Logged. Give it a rating'); },
   play: () => { if (!playing && T >= A.film.dur) T = 0; playing = !playing; wake(); }, speed: () => { speed = speed === 1 ? 2 : speed === 2 ? 4 : 1; $('speed').textContent = speed + '×'; }, sound, follow: () => { follow = true; $('follow').hidden = true; wake(); },
 };
+Object.assign(ACT, { syncsetup: () => { setup = true; wrongKey = ''; showSync(); }, synccancel: () => { setup = false; showSync(); }, syncnow: () => syncNow(), syncoff: () => { if (!confirm('Turn off sync on this device? Everything stays on it, but changes stop travelling to your other devices.')) return; disconnect(); showSync(); },
+  copykey: () => { navigator.clipboard.writeText(sync.key).then(() => toast('Key copied. Paste it on your other device'), () => toast('Your browser blocked copying')); } });
 ACT.noinstall = () => { $('install').hidden = true; store.tipped = true; keep(); };
 const refocus = (a, k) => document.querySelector(`[data-act="${a}"][data-k="${k}"]`)?.focus();
 const CHANGE = {
@@ -296,6 +320,8 @@ canvas.addEventListener('webglcontextrestored', () => location.reload()); // iOS
 if (location.protocol === 'https:') navigator.serviceWorker?.register('sw.js').catch(() => {}); navigator.storage?.persist?.().catch?.(() => {});
 const apple = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1), standalone = navigator.standalone || matchMedia('(display-mode: standalone)').matches;
 if (apple && !standalone && !store.tipped) $('install').hidden = false;
+
+syncNow();
 
 // ---------- go
 choose(find(location.hash.slice(1)) || data.recipes.find((r) => r.mix_in.length) || data.recipes[0]); go('pints');

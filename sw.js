@@ -1,6 +1,6 @@
 // Keeps a copy of the app on the device so it opens with no signal. When online, the newest version always wins.
 const CACHE = 'creami-3d', FILES = ['./', 'style.css', 'manifest.webmanifest', 'creami-data.json', 'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png',
-  ...['main', 'stage', 'explore', 'machine', 'shapes', 'contents', 'timeline', 'ingredients', 'parse', 'store'].map((f) => `src/${f}.js`),
+  ...['main', 'stage', 'explore', 'machine', 'shapes', 'contents', 'timeline', 'ingredients', 'parse', 'store', 'sync'].map((f) => `src/${f}.js`),
   ...['three.module.min.js', 'OrbitControls.js', 'RoomEnvironment.js', 'RoundedBoxGeometry.js', 'BufferGeometryUtils.js', 'bricolage-grotesque-latin-wght-normal.woff2'].map((f) => `vendor/${f}`)];
 self.addEventListener('install', (e) => e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES.map((f) => new Request(f, { cache: 'reload' })))).then(() => self.skipWaiting())));
 self.addEventListener('activate', (e) => e.waitUntil(self.clients.claim()));

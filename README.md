@@ -17,7 +17,9 @@ A 3D NC300 that makes any of the 30 pints in `creami-data.json`, or any recipe y
 
 Click a stage name or drag the slider to jump around. Space plays and pauses. In cook-along, the arrow keys change step.
 
-Your own pints, freezer, ratings and week are saved on the device you use, and don't sync between devices. Clearing the site's data removes them.
+Your own pints, freezer, ratings and week are saved on the device you use, unless you turn on sync. Clearing the site's data removes them.
+
+**Sync:** open Freezer, then Set up sync, on each device. It keeps the freezer, ratings and your own pints the same everywhere, through one file in your own private GitHub repository called `creami-sync`. The kitchen and week stay on each device.
 
 | File | What it does |
 | --- | --- |
@@ -29,7 +31,8 @@ Your own pints, freezer, ratings and week are saved on the device you use, and d
 | `src/explore.js` | Shelves, ice crystals, macro blocks, machine in pieces |
 | `src/ingredients.js` | Colours, shapes, volumes and nutrition (estimates) |
 | `src/parse.js` | Reads pasted recipes |
-| `src/store.js` | Saves your data |
+| `src/store.js` | Saves your data on the device |
+| `src/sync.js` | Merges it with your other devices |
 | `src/main.js` | Every screen and button |
 | `sw.js` | Keeps a copy on the device for offline use |
 
