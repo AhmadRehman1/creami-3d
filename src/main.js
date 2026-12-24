@@ -6,7 +6,7 @@ import { Stage, makeEnv } from './stage.js';
 import { Board, Crystals, Macros, Parts, PARTS, MACRO } from './explore.js';
 import { parseRecipe, asRecipe } from './parse.js';
 import { store, save, uid } from './store.js';
-import { sync, syncNow, connect, disconnect, onSync, KEY_LINK, REPO_LINK } from './sync.js';
+import { sync, syncNow, connect, disconnect, onSync, KEY_LINK, KEYS_LINK, REPO_LINK } from './sync.js';
 
 const $ = (id) => document.getElementById(id), { clamp } = THREE.MathUtils;
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -193,7 +193,7 @@ const syncSays = () => (sync.state === 'error' || sync.state === 'offline' ? syn
 function syncBox() {
   if (sync.on) return `<h3>Sync</h3><p id="syncsay" role="status">${esc(syncSays())}</p><div class="acts">${btn('syncnow', 'Sync now')}${btn('copykey', 'Copy key')}${btn('syncoff', 'Turn off')}</div><p class="fine">Your freezer, ratings and own pints match on every device with this key. To add one, tap Copy key here, then paste it into Set up sync there.</p>`;
   if (!setup) return `<h3>Sync</h3><p>Keep your freezer, ratings and own pints the same on your iPhone and iPad.</p><div class="acts">${btn('syncsetup', 'Set up sync')}</div><p class="fine">For now they’re saved on this device only.</p>`;
-  return `<h3>Set up sync</h3><ol class="steps"><li>Already set up on another device? Tap Copy key there and skip to step 3.</li><li>Make a key on GitHub. Under Repository access, choose Only select repositories, then creami-sync. Generate it and copy it. <a class="b" href="${esc(KEY_LINK)}" target="_blank" rel="noopener">Make a key</a></li><li><form id="keyform"><label for="skey">Paste the key here</label><input id="skey" name="password" type="password" autocomplete="current-password" autocapitalize="off" spellcheck="false" placeholder="github_pat_…"><button class="b main">Connect</button></form></li></ol>${wrongKey ? `<div class="notes warn" role="alert"><p>${esc(wrongKey)}</p></div>` : ''}<p class="fine">The key can only open creami-sync, your private store. No creami-sync yet? <a href="${esc(REPO_LINK)}" target="_blank" rel="noopener">Create it</a>.</p>${btn('synccancel', 'Cancel')}`;
+  return `<h3>Set up sync</h3><ol class="steps"><li>Already set up on another device? Tap Copy key there and skip to step 3.</li><li>Make a key on GitHub. Under Repository access, choose Only select repositories, then creami-sync. Generate it and copy it. <a class="b" href="${esc(KEY_LINK)}" target="_blank" rel="noopener">Make a key</a></li><li><form id="keyform"><label for="skey">Paste the key here</label><input id="skey" name="password" type="password" autocomplete="current-password" autocapitalize="off" spellcheck="false" placeholder="github_pat_…"><button class="b main">Connect</button></form></li></ol>${wrongKey ? `<div class="notes warn" role="alert"><p>${esc(wrongKey)}</p>${/can’t see|not save/.test(wrongKey) ? `<p><a href="${KEYS_LINK}" target="_blank" rel="noopener">Edit my keys on GitHub</a></p>` : ''}</div>` : ''}<p class="fine">The key can only open creami-sync, your private store. No creami-sync yet? <a href="${esc(REPO_LINK)}" target="_blank" rel="noopener">Create it</a>.</p>${btn('synccancel', 'Cancel')}`;
 }
 const showSync = () => { const b = $('sync'); if (b) b.innerHTML = syncBox(); };
 const typing = () => /^(SELECT|INPUT|TEXTAREA)$/.test(document.activeElement?.tagName) && document.activeElement.type !== 'range' && document.activeElement.type !== 'checkbox';
@@ -206,7 +206,7 @@ function redraw() { // another device changed something: refresh what's on scree
 }
 onSync((changed) => { if (changed || stale) redraw(); const e = $('syncsay'); if (e) e.textContent = syncSays(); });
 document.addEventListener('focusout', () => setTimeout(() => stale && redraw(), 60));
-document.addEventListener('submit', async (e) => { if (e.target.id !== 'keyform') return; e.preventDefault(); const f = e.target, b = f.querySelector('button'); b.disabled = true; b.textContent = 'Connecting'; const bad = await connect($('skey').value); wrongKey = bad; if (bad) { showSync(); return; } setup = false; document.activeElement?.blur?.(); freezerLeft(); freezerRight(); toast('Connected. This device now syncs'); });
+document.addEventListener('submit', async (e) => { if (e.target.id !== 'keyform') return; e.preventDefault(); const f = e.target, b = f.querySelector('button'); b.disabled = true; b.textContent = 'Connecting'; const typed = $('skey').value, bad = await connect(typed); wrongKey = bad; if (bad) { showSync(); if ($('skey')) $('skey').value = typed; return; } setup = false; document.activeElement?.blur?.(); freezerLeft(); freezerRight(); toast('Connected. This device now syncs'); });
 function logPint(n, from) { const r = find(n); if (!r) return; const l = { id: from ? 'e' + from : uid(), recipe: r.number, name: r.name, at: Date.now(), protein: r.protein_g, kcal: r.kcal, stars: 0 }; if (store.log.some((x) => x.id === l.id)) return; store.log.push(l); keep(); return l; }
 
 // ---------- Week

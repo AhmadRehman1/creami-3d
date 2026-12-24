@@ -4,6 +4,7 @@ import { store, adopt, onSave, SHARED } from './store.js';
 
 const API = 'https://api.github.com', REPO = 'creami-sync', FILE = 'pints.json', SLOT = 'creami3d-sync', OLD = 400 * 864e5;
 export const KEY_LINK = 'https://github.com/settings/personal-access-tokens/new?' + new URLSearchParams({ name: 'Creami sync', description: 'Lets Creami 3D read and write creami-sync', expires_in: 'none', contents: 'write' });
+export const KEYS_LINK = 'https://github.com/settings/personal-access-tokens';
 export const REPO_LINK = 'https://github.com/new?' + new URLSearchParams({ name: REPO, visibility: 'private' });
 
 // ---------- merging
@@ -72,7 +73,7 @@ export async function connect(key) { // returns what went wrong, or nothing
   key = key.trim(); if (!/^[\w-]{20,}$/.test(key)) return 'That doesn’t look like a GitHub key. It should start with github_pat_.';
   try {
     const me = await fetch(API + '/user', { cache: 'no-store', headers: { Authorization: `Bearer ${key}` } }); if (me.status === 401) return 'GitHub doesn’t recognise that key. Copy it again, all of it.'; if (!me.ok) return `GitHub refused (${me.status}). Try again in a minute.`;
-    const owner = (await me.json()).login, q = await call(`/repos/${owner}/${REPO}`, {}, key); if (q.status !== 200) return `That key can’t see ${REPO}. When making it, choose Only select repositories, then ${REPO}.`;
+    const owner = (await me.json()).login, q = await call(`/repos/${owner}/${REPO}`, {}, key); if (q.status !== 200) return `This key works, but it can’t see ${REPO} in the GitHub account ${owner}. Edit the key: under Repository access choose Only select repositories, then ${REPO}. Save it and connect again. The key itself stays the same.`;
     if ((await q.json()).private === false) return `${REPO} is public. Make it private on GitHub first, then connect.`;
     cfg = { key, owner }; note(); etag = ''; sha = remote = null; await syncNow(); return sync.state === 'error' ? ((cfg = null), note(), sync.say) : '';
   } catch (e) { return e instanceof Stop ? e.message : 'Couldn’t reach GitHub. Check your connection.'; }
